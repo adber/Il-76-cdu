@@ -654,7 +654,7 @@
       <div class="flt-bar">
         <button type="button" class="btn green" id="btnFltPlay">▶ PLAY</button>
         <button type="button" class="btn" id="btnFltSpd">1×</button>
-        <button type="button" class="btn" id="btnFltReset">↺ UKBB</button>
+        <button type="button" class="btn" id="btnFltReset">↺ Старт</button>
         <button type="button" class="btn amber" id="btnScen21">За 2.1 хв до ППМ</button>
         <button type="button" class="btn amber" id="btnScenHold">Тест HOLD TD+EXIT</button>
       </div>
@@ -3378,6 +3378,14 @@
         renderSvgMiniNd();
         updateBusTable();
         if ($("fltStateLbl")) $("fltStateLbl").textContent = (SIM.flt_running ? "FLY " : "PAUSED ") + SIM.flt_speed + "×";
+        var resetBtn = $("btnFltReset");
+        if (resetBtn) {
+          var pubCdu = (SIM.master_cdu === 2 && SIM.cdu2_alive) ? cdu2 : cdu1;
+          var pubRw = pubCdu.readWpts();
+          var pubKeys = Object.keys(pubRw.wpts).map(Number).sort(function (a, b) { return a - b; });
+          var origId = pubKeys.length ? pubRw.wpts[pubKeys[0]].id : "";
+          resetBtn.textContent = origId ? ("↺ Старт (" + origId + ")") : "↺ Старт";
+        }
       }
 
       // Швидкий перехід по всіх 24 сторінках v5.9
@@ -3436,10 +3444,48 @@
         this.textContent = SIM.flt_speed + "×";
         renderAll();
       });
-      $("btnFltReset").addEventListener("click", function () {
-        SIM.lat = 50.3450; SIM.lon = 30.8947; SIM.fms1_dest = 1; SIM.fms2_dest = 1; SIM.hold.active = null; SIM.hold.pending = null;
-        logLine("[SAU-76] Reset aircraft to UKBB");
+      function getValidPlanPts(plan) {
+        var out = [];
+        for (var i = 0; i < plan.length; i++) {
+          if (plan[i] && plan[i].id && plan[i].id !== "DISCON") out.push({ idx: i, w: plan[i] });
+        }
+        return out;
+      }
+      function resetToRouteStart(preferFms) {
+        var fmsNum = preferFms || ((SIM.master_cdu === 2 && SIM.cdu2_alive && !SIM.fms2_empty) ? 2 : 1);
+        var pts1 = getValidPlanPts(SIM.fms1_plan);
+        var pts2 = SIM.fms2_empty ? [] : getValidPlanPts(SIM.fms2_plan);
+        var pts = (fmsNum === 2 && pts2.length) ? pts2 : (pts1.length ? pts1 : pts2);
+        if (fmsNum === 2 && !pts2.length && pts1.length) fmsNum = 1;
+        else if (fmsNum === 1 && !pts1.length && pts2.length) fmsNum = 2;
+
+        if (pts1.length) SIM.fms1_dest = pts1.length > 1 ? pts1[1].idx : pts1[0].idx;
+        if (pts2.length) SIM.fms2_dest = pts2.length > 1 ? 1 : 0;
+        SIM.hold.active = null;
+        SIM.hold.pending = null;
+
+        if (!pts.length) {
+          logLine("[SAU-76] Reset: активний маршрут порожній");
+          renderAll();
+          return;
+        }
+        var w0 = pts[0].w, w1 = pts.length > 1 ? pts[1].w : null;
+        SIM.lat = w0.lat;
+        SIM.lon = w0.lon;
+        SIM.init.ref_icao = w0.id;
+        SIM.init.ref_lat = w0.lat;
+        SIM.init.ref_lon = w0.lon;
+        if (w1) {
+          var initTrk = (gcDistBrg(w0.lat, w0.lon, w1.lat, w1.lon)[1] + SIM.mag_var + 360) % 360;
+          SIM.trk_mag = initTrk;
+          SIM.hdg_mag = initTrk;
+          SIM.hdg_mag_2 = (initTrk + 0.1) % 360;
+        }
+        logLine("[SAU-76] Старт маршруту FMS" + fmsNum + ": " + w0.id + (w1 ? (" -> " + w1.id) : ""));
         renderAll();
+      }
+      $("btnFltReset").addEventListener("click", function () {
+        resetToRouteStart();
       });
       $("btnScen21").addEventListener("click", function () {
         var pt = movePt(49.9800, 29.7500, 65, 15.3);
@@ -3462,6 +3508,7 @@
         if (!el) return;
         el.addEventListener("change", function (ev) {
           var f = ev.target.files && ev.target.files[0];
+          ev.target.value = ""; // Дозволяє повторно завантажити той самий .fms файл
           if (!f) return;
           var rd = new FileReader();
           rd.onload = function () {
@@ -3470,7 +3517,11 @@
               if (target === 1) { SIM.fms1_plan = pts; SIM.fms1_dest = pts.length > 1 ? 1 : 0; }
               else { SIM.fms2_plan = pts; SIM.fms2_dest = pts.length > 1 ? 1 : 0; SIM.fms2_empty = false; $("chkFms2Empty").checked = false; }
               logLine("[FMS_LOAD] Loaded " + pts.length + " wpts into FMS" + target + " (" + f.name + ")");
-              renderAll();
+              if (target === SIM.master_cdu || activeCduIdx === target) {
+                resetToRouteStart(target);
+              } else {
+                renderAll();
+              }
             } else {
               logLine("[FMS_LOAD] No valid waypoints found in " + f.name);
             }
