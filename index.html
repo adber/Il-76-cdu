@@ -2,8 +2,8 @@
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ПУИ А821М v5.7 — Zero-Canvas Симулятор + SVG Mini-ND + САУ-76</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<title>ПУИ А821М v5.9 — Zero-Canvas Симулятор + SVG Mini-ND + САУ-76</title>
 <style>
   :root {
     --bg: #0e1318;
@@ -30,7 +30,7 @@
     --font-mono: "Roboto Mono", ui-monospace, Consolas, monospace;
   }
 
-  /* Повне придушення синього підсвічування та виділення на Android */
+  /* Придушення синього підсвічування/виділення на Android без блокування pinch-zoom */
   *, *::before, *::after, html, body, button, div, span, svg, a, label {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent !important;
@@ -38,7 +38,6 @@
     -webkit-user-select: none !important;
     user-select: none !important;
     outline: none !important;
-    touch-action: manipulation;
   }
 
   html, body {
@@ -48,7 +47,11 @@
     color: var(--txt);
     font-family: var(--font-ui);
     min-height: 100vh;
-    overflow-x: hidden;
+    touch-action: pan-x pan-y pinch-zoom;
+  }
+
+  button, .btn, .hdr-btn, .lsk-btn, .key {
+    touch-action: manipulation;
   }
 
   #errBanner {
@@ -249,6 +252,16 @@
     border-radius: 4px;
     box-shadow: inset 0 0 8px rgba(0,0,0,0.92), 0 0 0 1px #404d57;
     z-index: 1;
+  }
+  .crt-lines {
+    grid-column: 3;
+    grid-row: 1 / 15;
+    width: 100%;
+    height: 100%;
+    padding: 2px 3px;
+    z-index: 3;
+    pointer-events: none;
+    display: block;
   }
   .crt-inner {
     grid-column: 3;
@@ -602,8 +615,8 @@
 
 <header class="top-bar">
   <div class="top-title">
-    <span>ПУИ А821М v5.7</span>
-    <span class="badge">Zero-Canvas</span>
+    <span>ПУИ А821М v5.9</span>
+    <span class="badge">Zero-Canvas · Pinch-Zoom</span>
   </div>
   <div class="top-controls">
     <button type="button" class="btn active" id="btnView1">CDU1</button>
@@ -683,10 +696,10 @@
       </div>
     </div>
 
-    <!-- Швидкий перехід по 17 сторінках -->
+    <!-- Швидкий перехід по сторінках v5.9 -->
     <div class="card">
       <h3>
-        <span>Швидкий перехід (17 сторінок)</span>
+        <span>Швидкий перехід (24 сторінки v5.9)</span>
         <span id="focusLbl" style="color:#ffd133">CDU1</span>
       </h3>
       <div class="page-grid" id="quickJumpGrid"></div>
@@ -781,7 +794,7 @@
     var b = $("errBanner");
     if (b) {
       b.style.display = "block";
-      b.textContent = "FMS PUI v5.7 ERROR:\n" + (err && err.stack ? err.stack : String(err));
+      b.textContent = "FMS PUI v5.9 ERROR:\n" + (err && err.stack ? err.stack : String(err));
     }
   }
 
@@ -813,20 +826,20 @@
       }
 
       var NAV_DB = [
-        { id: "UKBB",  type: "APT", lat: 50.3450, lon: 30.8947, name: "BORYSPIL" },
-        { id: "UKKK",  type: "APT", lat: 50.4017, lon: 30.4519, name: "KYIV ZHULIANY" },
-        { id: "UKLL",  type: "APT", lat: 49.8125, lon: 23.9561, name: "LVIV" },
-        { id: "UKOO",  type: "APT", lat: 46.4268, lon: 30.6765, name: "ODESA" },
-        { id: "UKWW",  type: "APT", lat: 49.2400, lon: 28.6138, name: "VINNYTSIA" },
-        { id: "EPWA",  type: "APT", lat: 52.1657, lon: 20.9671, name: "WARSAW CHOPIN" },
-        { id: "BO",    type: "NDB", lat: 50.3100, lon: 30.8950, name: "BORYSPIL NDB" },
-        { id: "KBP",   type: "VOR", lat: 50.3440, lon: 30.8960, name: "BORYSPIL VOR" },
-        { id: "SL",    type: "FIX", lat: 50.1200, lon: 30.4000, name: "SL FIX" },
-        { id: "SLAVA", type: "FIX", lat: 50.2500, lon: 30.6500, name: "SLAVA" },
-        { id: "PIKOT", type: "FIX", lat: 49.9800, lon: 29.7500, name: "PIKOT" },
-        { id: "KOST",  type: "FIX", lat: 49.6400, lon: 28.9200, name: "KOST" },
-        { id: "VIN",   type: "VOR", lat: 49.2410, lon: 28.6150, name: "VINNYTSIA VOR" },
-        { id: "LVO",   type: "VOR", lat: 49.8110, lon: 23.9580, name: "LVIV VOR" }
+        { id: "UKBB",  type: "APT", lat: 50.3450, lon: 30.8947, elev_m: 130, freq: 0,     name: "KYIV BORYSPIL INTL" },
+        { id: "UKKK",  type: "APT", lat: 50.4017, lon: 30.4519, elev_m: 179, freq: 0,     name: "KYIV ZHULIANY" },
+        { id: "UKLL",  type: "APT", lat: 49.8125, lon: 23.9561, elev_m: 326, freq: 0,     name: "LVIV DANYLO HALYTSKYI" },
+        { id: "UKOO",  type: "APT", lat: 46.4268, lon: 30.6765, elev_m: 52,  freq: 0,     name: "ODESA INTL" },
+        { id: "UKWW",  type: "APT", lat: 49.2400, lon: 28.6138, elev_m: 297, freq: 0,     name: "VINNYTSIA" },
+        { id: "EPWA",  type: "APT", lat: 52.1657, lon: 20.9671, elev_m: 110, freq: 0,     name: "WARSAW CHOPIN" },
+        { id: "BO",    type: "NDB", lat: 50.3100, lon: 30.8950, elev_m: 130, freq: 350,   name: "BORYSPIL NDB" },
+        { id: "KBP",   type: "VOR", lat: 50.3440, lon: 30.8960, elev_m: 130, freq: 11590, name: "BORYSPIL VOR/DME" },
+        { id: "SL",    type: "FIX", lat: 50.1200, lon: 30.4000, elev_m: 0,   freq: 0,     name: "SL FIX" },
+        { id: "SLAVA", type: "FIX", lat: 50.2500, lon: 30.6500, elev_m: 0,   freq: 0,     name: "SLAVA" },
+        { id: "PIKOT", type: "FIX", lat: 49.9800, lon: 29.7500, elev_m: 0,   freq: 0,     name: "PIKOT" },
+        { id: "KOST",  type: "FIX", lat: 49.6400, lon: 28.9200, elev_m: 0,   freq: 0,     name: "KOST" },
+        { id: "VIN",   type: "VOR", lat: 49.2410, lon: 28.6150, elev_m: 297, freq: 11260, name: "VINNYTSIA VOR/DME" },
+        { id: "LVO",   type: "VOR", lat: 49.8110, lon: 23.9580, elev_m: 326, freq: 11550, name: "LVIV VOR/DME" }
       ];
 
       var DEFAULT_FMS1 = [
@@ -848,25 +861,29 @@
 
       var SIM = {
         t: 10.0,
-        zulu_sec: 14 * 3600 + 25 * 60,
+        zulu_sec: 14 * 3600 + 25 * 60 + 18,
         bus_v: 27.4,
         lat: 50.3100,
         lon: 30.8000,
         elev_m: 130.0,
-        mag_var: 7.5,
+        // Конвенція X-Plane 12: mag_var = mag - true (East < 0, West > 0; для Києва E07°30' = -7.5)
+        mag_var: -7.5,
         alt_ft: 33100,
         gs_kt: 439,
+        tas_kt: 446,
         mach: 0.76,
         trk_mag: 235.0,
-        hdg_mag: 235.0,
+        hdg_mag: 233.5,
+        hdg_mag_2: 233.6,
         hdg_bug: 235.0,
         wind_spd: 25,
         wind_dir: 270,
-        oat_c: 15.0,
+        oat_c: -48.0,
         qnh_inhg: 29.92,
         flap_deg: 0,
         m_total_kg: 172000,
         m_fuel_kg: 48000,
+        acf_tail: "UR-7690",
 
         flt_running: false,
         flt_speed: 1,
@@ -903,15 +920,17 @@
         master_cdu: 1,
         cdu2_alive: 1,
         hold: { active: null, pending: null },
-        cfg: { corr_mode_idx: 0, rnp_manual_nm: null, nav_sel_mode: "MANUAL" },
+        cfg: { corr_mode_idx: 0, rnp_manual_nm: null, nav_sel_mode_1: "MANUAL", nav_sel_mode_2: "MANUAL" },
         init: {
-          ref_icao: "UKBB", ref_lat: 50.3450, ref_lon: 30.8947, ref_name: "BORYSPIL", gate: "D12",
+          ref_icao: "UKBB", ref_lat: 50.3450, ref_lon: 30.8947, ref_elev_m: 130.0, ref_name: "KYIV BORYSPIL INTL", gate: "D12",
+          flt_no: "",
+          user_wpts: [],
           ins_pos_set: false, ins_pos_lat: null, ins_pos_lon: null,
           zfw_manual_t: null, cg_manual_mac: null,
           crz_alt_ft: 33100.0, reserves_t: 8.0, cost_index: 35, trans_alt_ft: 5000.0,
           to_flaps: 30, to_rwy_wet: false, to_thrust: 0, thr_red_m: 300, acc_alt_m: 600,
           v1_ovr_kmh: null, vr_ovr_kmh: null, v2_ovr_kmh: null, v1_set: false, vr_set: false, v2_set: false,
-          app_flaps: 43, app_wind_add_kmh: 10, vref_ovr_kmh: null
+          app_flaps: 43, app_wind_add_kmh: 10, vref_ovr_kmh: null, vref_set: false
         },
         ins_job: null
       };
@@ -956,18 +975,66 @@
         return pad2(Math.floor(t / 3600)) + pad2(Math.floor((t % 3600) / 60));
       }
 
+      function fmtUtcHms(zuluSec) {
+        var t = Math.floor((zuluSec || 0) % 86400);
+        if (t < 0) t += 86400;
+        return pad2(Math.floor(t / 3600)) + ":" + pad2(Math.floor((t % 3600) / 60)) + ":" + pad2(t % 60);
+      }
+
+      function fmtDateA821() {
+        var months = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+        var d = new Date();
+        return months[d.getUTCMonth()] + pad2(d.getUTCDate()) + "/" + pad2(d.getUTCFullYear() % 100);
+      }
+
+      // Формат координат А821М v5.9 до сотих хвилини без пробілу: N50°20.70E030°53.68 (19 символів)
       function fmtLatLon(lat, lon) {
-        if (typeof lat !== "number" || typeof lon !== "number" || isNaN(lat)) return "---°--.- ----°--.-";
+        if (typeof lat !== "number" || typeof lon !== "number" || isNaN(lat)) return "---°--.-- ---°--.--";
         var ns = lat >= 0 ? "N" : "S", ew = lon >= 0 ? "E" : "W";
-        var alat = Math.floor(Math.abs(lat) * 600 + 0.5);
-        var alon = Math.floor(Math.abs(lon) * 600 + 0.5);
-        var dlat = pad2(Math.floor(alat / 600));
-        var mlat = ((alat % 600) / 10).toFixed(1);
-        if (mlat.length < 4) mlat = "0" + mlat;
-        var dlon = pad3(Math.floor(alon / 600));
-        var mlon = ((alon % 600) / 10).toFixed(1);
-        if (mlon.length < 4) mlon = "0" + mlon;
-        return ns + dlat + "°" + mlat + " " + ew + dlon + "°" + mlon;
+        var alat = Math.floor(Math.abs(lat) * 6000 + 0.5);
+        var alon = Math.floor(Math.abs(lon) * 6000 + 0.5);
+        var dlat = pad2(Math.floor(alat / 6000));
+        var mlat = ((alat % 6000) / 100).toFixed(2);
+        if (mlat.length < 5) mlat = "0" + mlat;
+        var dlon = pad3(Math.floor(alon / 6000));
+        var mlon = ((alon % 6000) / 100).toFixed(2);
+        if (mlon.length < 5) mlon = "0" + mlon;
+        return ns + dlat + "°" + mlat + ew + dlon + "°" + mlon;
+      }
+
+      // Компактний формат координат для Scratchpad: N5020.70E03053.68
+      function fmtLatLonSp(lat, lon) {
+        if (typeof lat !== "number" || typeof lon !== "number" || isNaN(lat)) return "";
+        var ns = lat >= 0 ? "N" : "S", ew = lon >= 0 ? "E" : "W";
+        var alat = Math.floor(Math.abs(lat) * 6000 + 0.5);
+        var alon = Math.floor(Math.abs(lon) * 6000 + 0.5);
+        var dlat = pad2(Math.floor(alat / 6000));
+        var mlat = ((alat % 6000) / 100).toFixed(2);
+        if (mlat.length < 5) mlat = "0" + mlat;
+        var dlon = pad3(Math.floor(alon / 6000));
+        var mlon = ((alon % 6000) / 100).toFixed(2);
+        if (mlon.length < 5) mlon = "0" + mlon;
+        return ns + dlat + mlat + ew + dlon + mlon;
+      }
+
+      // Формат градусів і хвилин А821М (E07°30' для VAR у конвенції XP12 East<0, або 233°30' для MH1/MH2)
+      function fmtDegMin(degVal, withEw, pad3Flag) {
+        var v = Number(degVal) || 0.0;
+        if (withEw) {
+          var ch = v <= 0 ? "E" : "W";
+          var totM = Math.floor(Math.abs(v) * 60 + 0.5);
+          return ch + pad2(Math.floor(totM / 60)) + "°" + pad2(totM % 60) + "'";
+        }
+        var norm = ((v % 360) + 360) % 360;
+        var tot = Math.floor(norm * 60 + 0.5) % (360 * 60);
+        var d = Math.floor(tot / 60), m = tot % 60;
+        return (pad3Flag ? pad3(d) : String(d)) + "°" + pad2(m) + "'";
+      }
+
+      function getFlightNo() {
+        if (SIM.init.flt_no) return SIM.init.flt_no;
+        if (SIM.acf_tail) return SIM.acf_tail.slice(0, 7);
+        return "VDA7690";
       }
 
       function parseLatLon(str) {
@@ -1027,10 +1094,10 @@
             var d = gcDistBrg(SIM.lat, SIM.lon, NAV_DB[i].lat, NAV_DB[i].lon)[0];
             if (d < bestD) { bestD = d; best = NAV_DB[i]; }
           }
-          return { apt: best ? { icao: best.id, lat: best.lat, lon: best.lon, name: best.name } : null, nearId: null };
+          return { apt: best ? { icao: best.id, lat: best.lat, lon: best.lon, elev_m: best.elev_m, name: best.name } : null, nearId: null };
         }
         var r = findNavaidExact(q, ["APT"]);
-        return { apt: r.nav ? { icao: r.nav.id, lat: r.nav.lat, lon: r.nav.lon, name: r.nav.name } : null, nearId: r.nearId };
+        return { apt: r.nav ? { icao: r.nav.id, lat: r.nav.lat, lon: r.nav.lon, elev_m: r.nav.elev_m, name: r.nav.name } : null, nearId: r.nearId };
       }
 
       function parseFmsPlanStr(text) {
@@ -1117,6 +1184,11 @@
         if (s > 110) return "TEARDROP";
         return "PARALLEL";
       }
+      function forcedTurnCmd(curTrk, targetTrk, dir) {
+        var rem = ((dir * (targetTrk - curTrk)) % 360 + 360) % 360;
+        if (rem > 60 && rem < 340) return [(curTrk + dir * 60 + 360) % 360, rem];
+        return [(targetTrk % 360 + 360) % 360, rem];
+      }
       function parseNavFreq(str) {
         var v = Number(str);
         if (!isFinite(v)) return null;
@@ -1137,24 +1209,36 @@
         if (idx === 1) return SIM.ark1_ch === 1 ? [SIM.ark1_f1, SIM.ark1_f2] : [SIM.ark1_f2, SIM.ark1_f1];
         return SIM.ark2_ch === 1 ? [SIM.ark2_f1, SIM.ark2_f2] : [SIM.ark2_f2, SIM.ark2_f1];
       }
+      function calcXtkNm(fromWpt, toWpt) {
+        if (!fromWpt || !toWpt) return 0.0;
+        var leg = gcDistBrg(fromWpt.lat, fromWpt.lon, toWpt.lat, toWpt.lon);
+        var ac  = gcDistBrg(fromWpt.lat, fromWpt.lon, SIM.lat, SIM.lon);
+        var dBrg = ((ac[1] - leg[1] + 540) % 360) - 180;
+        // Конвенція v5.9 (fms_pui_xp12.lua / ps90_radar.lua): >0 літак ЛІВОРУЧ (L), <0 ПРАВОРУЧ (R)
+        return -ac[0] * Math.sin(dBrg * Math.PI / 180);
+      }
 
       // =======================================================================
-      // КЛАС ПУЛЬТА CDU (PURE DOM / ZERO CANVAS)
+      // КЛАС ПУЛЬТА CDU v5.9 (PURE DOM / ZERO CANVAS)
       // =======================================================================
       function CduUnit(idx, mountEl) {
         this.idx = idx;
         this.slot = mountEl;
         this.brt = 0.92;
-        this.page_mode = "data";
-        this.init_sub = "index";
+        this.page_mode = "init_ref"; // v5.9 стартує на IDENT А821М за РЛЕ
+        this.init_sub = "ident";
+        this.init_idx_page = 1;
+        this.was_powered = true;
+        this.nav_data_item = null;
         this.xp_sub = "legs";
         this.scratch = "";
         this.status_msg = "";
         this.status_timer = 0;
         this.unread_msg = false;
         this.messages = [];
-        this.nav_page = 1;
-        this.data_page = 1;
+        this.nav_page = 1;     // NAV HH:MM 1/3..3/3
+        this.nav_vim_page = 1; // NAV VIM 1/2..2/2
+        this.ins_page = 1;     // INS / GNSS NAV 1/3..3/3
         this.hold_sub = "pick";
         this.hold_page = 1;
         this.ins_fix_drift = 0.0;
@@ -1222,7 +1306,15 @@
       CduUnit.prototype.newGrid = function () {
         var g = [];
         for (var r = 0; r < ROWS; r++) g.push({});
+        g.hlines = [];
+        g.vlines = [];
         return g;
+      };
+      CduUnit.prototype.addHLine = function (g, afterRow, col) {
+        g.hlines.push({ after_row: afterRow, col: col || "green" });
+      };
+      CduUnit.prototype.addVLine = function (g, afterCol, r1, r2, col) {
+        g.vlines.push({ after_col: afterCol, r1: r1, r2: r2, col: col || "green" });
       };
       CduUnit.prototype.put = function (g, r, col1, str, col, large, rev) {
         if (r < 0 || r >= ROWS || !str) return;
@@ -1236,7 +1328,14 @@
         var chs = Array.from(String(str || ""));
         this.put(g, r, colEnd - chs.length + 1, str, col, large, rev);
       };
-      CduUnit.prototype.drawScratch = function (g) {
+      CduUnit.prototype.drawScratch = function (g, withBrackets) {
+        if (withBrackets) {
+          this.put(g, 13, 1, "[", "white", true);
+          this.put(g, 13, 24, "]", "white", true);
+          if (this.scratch) this.put(g, 13, 2, Array.from(this.scratch).slice(0, 22).join(""), "white", true);
+          else if (this.status_msg && SIM.t < this.status_timer) this.put(g, 13, 2, Array.from(this.status_msg).slice(0, 22).join(""), "amber", true);
+          return;
+        }
         if (this.scratch) this.put(g, 13, 1, this.scratch, "white", true);
         else if (this.status_msg && SIM.t < this.status_timer) this.put(g, 13, 1, this.status_msg, "amber", true);
       };
@@ -1255,8 +1354,9 @@
         switch (this.page_mode) {
           case "init_ref": this.buildInitRef(g); break;
           case "menu":     this.buildMenu(g); break;
-          case "nav":      this.buildNav(g); break;
-          case "data":     this.buildData(g); break;
+          case "nav":      this.buildNavFlight(g); break;
+          case "nav_vim":  this.buildNavVim(g); break;
+          case "ins_nav":  this.buildInsNav(g); break;
           case "corr":     this.buildCorr(g); break;
           case "syst":     this.buildSyst(g); break;
           case "msg":      this.buildMsg(g); break;
@@ -1269,13 +1369,14 @@
       CduUnit.prototype.buildXp = function (g) {
         var sub = this.xp_sub, rw = this.readWpts(), wpts = rw.wpts, destIdx = rw.destIdx;
         var keys = Object.keys(wpts).map(Number).sort(function (a, b) { return a - b; });
+        var metric = SIM.units_metric === 1, dk = metric ? 1.852 : 1.0, du = metric ? "KM" : "NM";
         if (sub === "fpln") {
           this.put(g, 0, 4, "ACT RTE 1 (CDU" + this.idx + ")", "cyan", true);
           this.put(g, 1, 1, "ORIGIN", "green", false); this.putR(g, 1, 24, "DEST", "green", false);
           this.put(g, 2, 1, keys.length ? wpts[keys[0]].id : "----", "white", true);
           this.putR(g, 2, 24, keys.length ? wpts[keys[keys.length - 1]].id : "----", "white", true);
-          this.put(g, 3, 1, "FLT NO", "green", false); this.put(g, 4, 1, "IL7690", "white", true);
-          this.put(g, 12, 1, "◁INDEX", "cyan", true); this.putR(g, 12, 24, "ACTIVATE▷", "cyan", true);
+          this.put(g, 3, 1, "FLT NO", "green", false); this.put(g, 4, 1, getFlightNo(), "white", true);
+          this.put(g, 12, 1, "◁INDEX", "cyan", true); this.putR(g, 12, 24, "LEGS▷", "cyan", true);
         } else if (sub === "dep_arr") {
           this.put(g, 0, 4, "DEP / ARR INDEX", "cyan", true);
           this.put(g, 2, 1, "◁DEP", "cyan", true); this.put(g, 2, 10, keys.length ? wpts[keys[0]].id : "----", "white", true); this.putR(g, 2, 24, "ARR▷", "cyan", true);
@@ -1287,6 +1388,31 @@
           this.put(g, 2, 1, "FL" + pad3(Math.round(SIM.init.crz_alt_ft / 100)), "magenta", true);
           this.putR(g, 2, 24, sub === "crz" ? "M.76" : "280/M.74", "white", true);
           this.put(g, 6, 1, "VNAV: CLB -> CRZ -> DES", "green", false);
+        } else if (sub === "prog") {
+          var toW = destIdx >= 0 ? wpts[destIdx] : null;
+          var dTo = toW ? gcDistBrg(SIM.lat, SIM.lon, toW.lat, toW.lon)[0] : 0;
+          var destW = keys.length ? wpts[keys[keys.length - 1]] : null;
+          this.put(g, 0, 5, "PROGRESS (XP12)", "cyan", true); this.putR(g, 0, 24, "1/2", "cyan", true);
+          this.put(g, 1, 1, "TO", "green", false); this.put(g, 1, 10, "DTG", "green", false); this.putR(g, 1, 24, "ETA", "green", false);
+          this.put(g, 2, 1, toW ? toW.id : "-----", "magenta", true);
+          this.put(g, 2, 9, (dTo * dk).toFixed(1) + du, "white", true);
+          this.putR(g, 2, 24, SIM.gs_kt > 40 ? fmtEta(SIM.zulu_sec, (dTo / SIM.gs_kt) * 3600) : "----", "white", true);
+          this.put(g, 5, 1, "DEST", "green", false); this.putR(g, 5, 24, "FUEL", "green", false);
+          this.put(g, 6, 1, destW ? destW.id : "-----", "white", true);
+          this.putR(g, 6, 24, (SIM.m_fuel_kg / 1000).toFixed(1) + "T", "white", true);
+          this.put(g, 12, 1, "◁NAV 1/3", "cyan", true);
+        } else if (sub === "dir_intc") {
+          this.put(g, 0, 4, "XP12 DIR INTC", "cyan", true);
+          this.put(g, 2, 1, "◁SELECT DIRECT WPT", "cyan", true);
+          this.put(g, 12, 1, "◁ACT CORR", "cyan", true);
+        } else if (sub === "fix") {
+          this.put(g, 0, 4, "XP12 FIX INFO", "cyan", true);
+          this.put(g, 1, 1, "FIX", "green", false); this.put(g, 2, 1, "□□□□□", "amber", true);
+          this.put(g, 12, 1, "◁SYST BITE", "cyan", true);
+        } else if (sub === "hold") {
+          this.put(g, 0, 4, "XP12 NATIVE HOLD", "cyan", true);
+          this.put(g, 4, 2, "NATIVE CDU739 HOLD", "green", false);
+          this.put(g, 12, 1, "◁HOLD A821M", "cyan", true);
         } else if (sub === "index") {
           this.put(g, 0, 4, "XP12 NATIVE INDEX", "cyan", true);
           this.put(g, 2, 1, "◁STATUS", "cyan", true); this.putR(g, 2, 24, "ROUTE MENU▷", "cyan", true);
@@ -1304,17 +1430,18 @@
               var w = wpts[rem[s]], isTo = rem[s] === destIdx;
               var gb = gcDistBrg(plat, plon, w.lat, w.lon);
               plat = w.lat; plon = w.lon;
-              this.put(g, s * 2 + 1, 2, pad3(gb[1] - SIM.mag_var) + "°", "green", false);
-              this.putR(g, s * 2 + 1, 24, Math.round(gb[0] * (SIM.units_metric ? 1.852 : 1)) + (SIM.units_metric ? "KM" : "NM"), "green", false);
+              this.put(g, s * 2 + 1, 2, pad3(gb[1] + SIM.mag_var) + "°", "green", false);
+              this.putR(g, s * 2 + 1, 24, Math.round(gb[0] * dk) + du, "green", false);
               this.put(g, s * 2 + 2, 1, w.id, isTo ? "magenta" : "white", true);
               this.putR(g, s * 2 + 2, 24, ".76/FL330", isTo ? "magenta" : "white", true);
             }
           }
-          this.put(g, 12, 1, "◁RTE DATA", "cyan", true); this.putR(g, 12, 24, "RTE 2 LEGS▷", "cyan", true);
+          this.put(g, 12, 1, "◁RTE DATA", "cyan", true); this.putR(g, 12, 24, "NAV 1/3▷", "cyan", true);
         }
         this.drawScratch(g);
       };
 
+      // FMU MENU v5.9
       CduUnit.prototype.buildMenu = function (g) {
         var sync_on = SIM.sync_1_2 === 1, metric = SIM.units_metric === 1;
         var brt_pct = String(Math.round(this.brt * 100));
@@ -1322,24 +1449,25 @@
         this.put(g, 0, 5, "FMU MENU  CDU" + this.idx, "cyan", true); this.putR(g, 0, 24, "1/1", "cyan", true);
         this.put(g, 1, 2, "XP12 DEFAULT", "green", false); this.putR(g, 1, 23, "LEAD FMC", "green", false);
         this.put(g, 2, 1, "◁FMS (XP12)", "cyan", true); this.putR(g, 2, 24, "FMC-" + SIM.master_cdu + "▷", "cyan", true);
-        this.put(g, 3, 2, "RADIO NAV", "green", false); this.putR(g, 3, 23, "A821M PAGE", "green", false);
-        this.put(g, 4, 1, "◁NAV VIM", "cyan", true); this.putR(g, 4, 24, "FLIGHT DATA▷", "cyan", true);
+        this.put(g, 3, 2, "RADIO NAV (DATA)", "green", false); this.putR(g, 3, 23, "FLIGHT NAV", "green", false);
+        this.put(g, 4, 1, "◁NAV VIM", "cyan", true); this.putR(g, 4, 24, "NAV 1/3▷", "cyan", true);
         this.put(g, 5, 2, "KEY SYNC", "green", false); this.putR(g, 5, 23, "METR / BRIT", "green", false);
         this.put(g, 6, 1, "◁SYNC 1+2", "cyan", true);
         this.put(g, 6, 11, sync_on ? "ON" : "OFF", sync_on ? "green" : "white", true);
         this.putR(g, 6, 24, metric ? "METR▷" : "BRIT▷", "cyan", true);
         this.put(g, 7, 2, "COPY PLAN (+AUTO EXEC)", "green", false);
         this.put(g, 8, 1, "◁XFILL 1>2", "cyan", true); this.putR(g, 8, 24, "XFILL 2>1▷", "cyan", true);
-        this.put(g, 9, 2, "BRT " + brt_pct + "%", "green", false); this.putR(g, 9, 23, "DIAGNOSTIC", "green", false);
-        this.put(g, 10, 1, "◁SYST BITE", "cyan", true); this.putR(g, 10, 24, "DUMP DEBUG▷", "cyan", true);
-        this.put(g, 11, 2, "INERTIAL NAV", "green", false); this.putR(g, 11, 23, "EXIT MENU", "green", false);
+        this.put(g, 9, 2, "BRT " + brt_pct + "%", "green", false); this.putR(g, 9, 23, "INERTIAL/GNSS", "green", false);
+        this.put(g, 10, 1, "◁SYST BITE", "cyan", true); this.putR(g, 10, 24, "INS/GNSS▷", "cyan", true);
+        this.put(g, 11, 2, "INS I-11 PANEL", "green", false); this.putR(g, 11, 23, "EXIT", "green", false);
         this.put(g, 12, 1, "◁INS MENU", "cyan", true); this.putR(g, 12, 24, "RETURN▷", "cyan", true);
         this.drawScratch(g);
       };
 
-      CduUnit.prototype.buildNav = function (g) {
+      // NAV VIM MANUAL 1/2 (роздільний SEL TUN 1/2, AZM, ILS, SP-50) та 2/2 (СД-75 DME + АРК-15М ADF)
+      CduUnit.prototype.buildNavVim = function (g) {
         var metric = SIM.units_metric === 1;
-        if (this.nav_page === 2) {
+        if (this.nav_vim_page === 2) {
           var d1 = getDmeInfo(1), d2 = getDmeInfo(2), dk = metric ? 1.852 : 1.0, du = metric ? "KM" : "NM";
           var fmtD = function (ok, nm) {
             if (!ok) return "--.-" + du;
@@ -1358,62 +1486,68 @@
           this.put(g, 4, 1, "ARK" + String(af1[0]).padStart(4, " "), "white", true);
           this.putR(g, 4, 24, String(af2[0]).padStart(4, " ") + "ARK", "white", true);
           this.put(g, 5, 1, "BRG / ID", "green", false); this.putR(g, 5, 24, "ID / BRG", "green", false);
-          this.put(g, 6, 1, pad3(SIM.adf1_brg) + "° " + SIM.adf1_id, "white", true);
-          this.putR(g, 6, 24, SIM.adf2_id + " " + pad3(SIM.adf2_brg) + "°", "white", true);
+          this.put(g, 6, 1, pad3(SIM.adf1_brg) + "° " + SIM.adf1_id.padEnd(4, " "), "white", true);
+          this.putR(g, 6, 24, SIM.adf2_id.padStart(4, " ") + " " + pad3(SIM.adf2_brg) + "°", "white", true);
           this.put(g, 7, 1, "STBY1 (SWAP)", "green", false); this.putR(g, 7, 24, "(SWAP) STBY2", "green", false);
           this.put(g, 8, 1, "SB " + String(af1[1]).padStart(4, " "), "white", true);
           this.putR(g, 8, 24, String(af2[1]).padStart(4, " ") + " SB", "white", true);
           this.put(g, 9, 1, "PREV/NEXT: VOR-ILS 1/2", "green", false);
           this.put(g, 10, 1, "◁VOR/ILS 1/2", "cyan", true); this.putR(g, 10, 24, metric ? "METR" : "BRIT", "green", true);
-          this.put(g, 11, 2, "FMU MENU", "green", false); this.putR(g, 11, 23, "XP12 PAGE", "green", false);
-          this.put(g, 12, 1, "◁MENU", "cyan", true); this.putR(g, 12, 24, "RETURN▷", "cyan", true);
+          this.put(g, 11, 2, "FMU MENU", "green", false); this.putR(g, 11, 23, "FLIGHT NAV", "green", false);
+          this.put(g, 12, 1, "◁MENU", "cyan", true); this.putR(g, 12, 24, "NAV 1/3▷", "cyan", true);
           this.drawScratch(g);
           return;
         }
         var n1 = SIM.nav1_hz / 100, n2 = SIM.nav2_hz / 100, s1 = SIM.nav1_stby_hz / 100, s2 = SIM.nav2_stby_hz / 100;
         var ils1 = n1 >= 108.10 && n1 <= 111.95 && (Math.floor(n1 * 10 + 0.05) % 2 === 1);
         var ils2 = n2 >= 108.10 && n2 <= 111.95 && (Math.floor(n2 * 10 + 0.05) % 2 === 1);
-        var nm = SIM.cfg.nav_sel_mode;
-        this.put(g, 0, 3, "NAV VIM " + nm, "cyan", true); this.putR(g, 0, 24, "1/2", "cyan", true);
+        var m1 = SIM.cfg.nav_sel_mode_1, m2 = SIM.cfg.nav_sel_mode_2;
+        var hdrM = (m1 === m2) ? m1 : "MIXED";
+        this.put(g, 0, 3, "NAV VIM " + hdrM, "cyan", true); this.putR(g, 0, 24, "1/2", "cyan", true);
         this.put(g, 1, 2, "1   MODE/FREQ MHZ   2", "green", false);
         this.put(g, 2, 1, "VOR" + n1.toFixed(2).padStart(6, " "), "white", true);
         this.putR(g, 2, 24, n2.toFixed(2).padStart(6, " ") + "VOR", "white", true);
         this.put(g, 3, 2, "SET/MEASUR MEASUR/SET", "green", false);
-        this.put(g, 4, 1, "AZ" + pad3(SIM.nav1_obs) + "°/" + pad3(SIM.nav1_brg) + "°", "white", true);
-        this.putR(g, 4, 24, pad3(SIM.nav2_brg) + "°/" + pad3(SIM.nav2_obs) + "°AZ", "white", true);
-        this.put(g, 5, 1, "ILS1  MODE/FREQ CRS ILS2", "green", false);
-        this.put(g, 6, 1, ils1 ? (n1.toFixed(2) + "/" + pad3(SIM.nav1_obs)) : "....../...", "white", true);
-        this.putR(g, 6, 24, ils2 ? (n2.toFixed(2) + "/" + pad3(SIM.nav2_obs)) : "....../...", "white", true);
+        this.put(g, 4, 1, "AZM" + pad3(SIM.nav1_obs) + "°/" + pad3(SIM.nav1_brg), "white", true);
+        this.putR(g, 4, 24, pad3(SIM.nav2_brg) + "/" + pad3(SIM.nav2_obs) + "°AZM", "white", true);
+        if (ils1 || ils2) {
+          var c1s = ils1 ? (pad3(SIM.nav1_obs) + "°") : "    ";
+          var c2s = ils2 ? (pad3(SIM.nav2_obs) + "°") : "    ";
+          this.put(g, 5, 1, c1s + " MODE/FREQ CRS " + c2s, "green", false);
+        } else {
+          this.put(g, 5, 6, "MODE/FREQ CRS", "green", false);
+        }
+        this.put(g, 6, 1, ils1 ? ("ILS" + n1.toFixed(2).padStart(6, " ")) : "ILS........", "white", true);
+        this.putR(g, 6, 24, ils2 ? (n2.toFixed(2).padStart(6, " ") + "ILS") : "........ILS", "white", true);
         this.put(g, 7, 4, "STBY / SP-50 MHZ", "green", false);
-        this.put(g, 8, 1, "SP " + s1.toFixed(2).padStart(6, " "), "white", true);
-        this.putR(g, 8, 24, s2.toFixed(2).padStart(6, " ") + " SP", "white", true);
-        this.put(g, 9, 2, "PAGE 2/2", "green", false); this.putR(g, 9, 23, "SEL TUN", "green", false);
-        this.put(g, 10, 1, "◁DME/ADF", "cyan", true); this.putR(g, 10, 24, nm + "◁", "cyan", true);
-        this.put(g, 11, 2, "FMU MENU", "green", false); this.putR(g, 11, 23, "XP12 PAGE", "green", false);
-        this.put(g, 12, 1, "◁MENU", "cyan", true); this.putR(g, 12, 24, "RETURN▷", "cyan", true);
+        this.put(g, 8, 1, "SP-50" + s1.toFixed(2).padStart(6, " "), "white", true);
+        this.putR(g, 8, 24, s2.toFixed(2).padStart(6, " ") + "SP-50", "white", true);
+        this.put(g, 9, 2, "PAGE 2/2", "green", false); this.putR(g, 9, 24, "SEL TUN", "green", false);
+        this.put(g, 10, 1, "◁DME/ADF", "cyan", true); this.putR(g, 10, 24, m2 + "◁", "white", true);
+        this.put(g, 11, 2, "SEL TUN", "green", false); this.putR(g, 11, 24, "FLIGHT NAV", "green", false);
+        this.put(g, 12, 1, "▷" + m1, "white", true); this.putR(g, 12, 24, "NAV 1/3▷", "cyan", true);
         this.drawScratch(g);
       };
 
-      CduUnit.prototype.buildData = function (g) {
+      // Основна польотна сторінка NAV HH:MM 1/3..3/3 (точний реальний макет А821М v5.9 з зеленими лініями)
+      CduUnit.prototype.buildNavFlight = function (g) {
         var metric = SIM.units_metric === 1, dk = metric ? 1.852 : 1.0, du = metric ? "KM" : "NM";
         var alt_m = Math.round(SIM.alt_ft * 0.3048), fl = Math.max(0, Math.round(SIM.alt_ft / 100));
         var gs_kt = SIM.gs_kt, gs_kmh = gs_kt * 1.852;
         var rw = this.readWpts(), wpts = rw.wpts, destIdx = rw.destIdx;
-        var from_id = (destIdx > 0 && wpts[destIdx - 1]) ? wpts[destIdx - 1].id : "-----";
+        var from_wpt = (destIdx > 0 && wpts[destIdx - 1]) ? wpts[destIdx - 1] : null;
+        var from_id = from_wpt ? from_wpt.id : "-----";
         var to_wpt = (destIdx >= 0 && wpts[destIdx]) ? wpts[destIdx] : null;
-        var to_id = to_wpt ? to_wpt.id : "-----";
-        var gbTo = to_wpt ? gcDistBrg(SIM.lat, SIM.lon, to_wpt.lat, to_wpt.lon) : [0, SIM.trk_mag];
-        var dist_to = gbTo[0], dtk = to_wpt ? ((gbTo[1] - SIM.mag_var + 360) % 360) : SIM.trk_mag;
+        var to_id = to_wpt ? to_wpt.id : "";
+        var gbTo = to_wpt ? gcDistBrg(SIM.lat, SIM.lon, to_wpt.lat, to_wpt.lon) : [0, SIM.trk_mag - SIM.mag_var];
+        var dist_to = gbTo[0], dtk = to_wpt ? ((gbTo[1] + SIM.mag_var + 360) % 360) : SIM.trk_mag;
         var ete_min = gs_kt > 40 ? (dist_to / gs_kt) * 60 : 0;
+        var xtk_nm = calcXtkNm(from_wpt, to_wpt);
 
-        this.put(g, 0, 1, "ACT FLIGHT DATA", "cyan", true);
-        this.putR(g, 0, 24, pad2(Math.floor((SIM.zulu_sec % 86400) / 3600)) + ":" + pad2(Math.floor((SIM.zulu_sec % 3600) / 60)) + "Z", "cyan", true);
-        this.put(g, 1, 1, "FROM", "green", false); this.put(g, 1, 6, from_id.slice(0, 5), "white", false);
-        this.putR(g, 1, 24, metric ? ("FL" + pad3(fl) + " " + String(alt_m).padStart(5, " ") + "M") : ("FL" + pad3(fl) + " " + String(Math.round(SIM.alt_ft)).padStart(5, " ") + "FT"), "white", false);
-        this.put(g, 2, 1, "▶" + to_id.slice(0, 6), "magenta", true);
-        this.putR(g, 2, 24, (dist_to * dk).toFixed(1).padStart(5, " ") + du + " " + (gs_kt > 40 ? fmtEta(SIM.zulu_sec, ete_min * 60) : "----"), "white", true);
-        this.put(g, 3, 1, "DTK", "green", false); this.put(g, 3, 5, dtk.toFixed(1).padStart(5, " ") + "°M", "white", false);
-        this.put(g, 3, 13, "TRK", "green", false); this.put(g, 3, 17, SIM.trk_mag.toFixed(1).padStart(5, " ") + "°M", "white", false);
+        var hh = pad2(Math.floor((SIM.zulu_sec % 86400) / 3600));
+        var mm = pad2(Math.floor((SIM.zulu_sec % 3600) / 60));
+        var pg = Math.max(1, Math.min(3, this.nav_page || 1));
+        this.nav_page = pg;
 
         var minK = destIdx >= 0 ? destIdx : 0;
         var wkeys = Object.keys(wpts).map(Number).filter(function (k) { return k > minK; }).sort(function (a, b) { return a - b; });
@@ -1421,32 +1555,206 @@
         for (var i = 0; i < wkeys.length; i++) {
           var w = wpts[wkeys[i]], gb = gcDistBrg(plat, plon, w.lat, w.lon);
           cum += gb[0];
-          upcoming.push({ id: w.id, brg: normDeg(gb[1] - SIM.mag_var), nm: cum, eta: gs_kt > 40 ? fmtEta(SIM.zulu_sec, (cum / gs_kt) * 3600) : "----" });
+          upcoming.push({ id: w.id, brg: normDeg(gb[1] + SIM.mag_var), nm: cum, eta: gs_kt > 40 ? fmtEta(SIM.zulu_sec, (cum / gs_kt) * 3600) : "----" });
           plat = w.lat; plon = w.lon;
         }
-        var maxP = Math.max(1, Math.ceil(upcoming.length / 6));
-        if (this.data_page > maxP) this.data_page = maxP;
-        if (this.data_page < 1) this.data_page = 1;
-        var stK = (this.data_page - 1) * 6;
-        for (var slot = 0; slot < 6; slot++) {
-          var u = upcoming[stK + slot], row = 4 + slot;
-          if (u) {
-            this.put(g, row, 1, u.id.slice(0, 6).padEnd(6, " ") + " " + pad3(u.brg) + "° " + String(Math.round(u.nm * dk)).padStart(4, " ") + du + " " + u.eta, "white", false);
-          } else if (slot === 0 && !upcoming.length) {
-            if (this.cdu2_plan_na) this.put(g, row, 3, "-- CDU2 PLAN N/A --", "amber", false);
-            else this.put(g, row, 4, "-- NO NEXT WPT --", "green", false);
+
+        this.put(g, 0, 8, "NAV " + hh + ":" + mm, "cyan", true);
+        this.putR(g, 0, 24, pg + "/3", "cyan", true);
+        this.addHLine(g, 0, "green");
+
+        if (pg === 1) {
+          if (to_id) {
+            this.put(g, 1, 1, "FROM", "green", false);
+            this.put(g, 1, 6, from_id.slice(0, 5), "white", false);
+            this.putR(g, 1, 24, "FL" + pad3(fl) + " " + String(alt_m).padStart(5, " ") + "M", "white", false);
+          } else {
+            this.putR(g, 1, 24, "0  " + String(alt_m).padStart(4, " ") + "M", "white", false);
           }
+
+          if (to_id) {
+            this.put(g, 2, 1, "▶" + to_id.slice(0, 6), "magenta", true);
+            this.put(g, 2, 10, "S", "green", false);
+            this.put(g, 2, 16, "Z", "green", false);
+            this.putR(g, 2, 24, "ETA◀", "white", false);
+
+            var etaTo = gs_kt > 40 ? fmtEta(SIM.zulu_sec, ete_min * 60) : "----";
+            var xtkAbs = Math.abs(xtk_nm) * dk;
+            var xtkPfx = xtkAbs >= 0.05 ? (xtk_nm > 0 ? "L" : "R") : " ";
+            this.put(g, 3, 4, (dist_to * dk).toFixed(1).padStart(5, " ") + du, "white", false);
+            this.put(g, 3, 12, xtkPfx + Math.min(99.9, xtkAbs).toFixed(1).padStart(3, " ") + du, "white", false);
+            this.putR(g, 3, 24, etaTo, "white", false);
+
+            this.put(g, 4, 1, "DTK", "green", false);
+            this.put(g, 4, 5, dtk.toFixed(1).padStart(5, " ") + "°M", "white", false);
+            this.put(g, 4, 13, "TRK", "green", false);
+            this.put(g, 4, 17, SIM.trk_mag.toFixed(1).padStart(5, " ") + "°M", "white", false);
+          }
+          this.addHLine(g, 4, "green");
+
+          if (!upcoming.length) {
+            if (this.cdu2_plan_na) this.put(g, 6, 3, "-- CDU2 PLAN N/A --", "amber", false);
+          } else {
+            for (var slot = 0; slot < 5; slot++) {
+              var u = upcoming[slot];
+              if (u) {
+                var ln = u.id.slice(0, 6).padEnd(6, " ") + " " + pad3(u.brg) + "° " + String(Math.round(u.nm * dk)).padStart(4, " ") + du + " " + u.eta;
+                this.put(g, 5 + slot, 1, ln, "white", false);
+              }
+            }
+            if (upcoming.length >= 6) {
+              var destU = upcoming[upcoming.length - 1];
+              var dln = upcoming.length === 6
+                ? (destU.id.slice(0, 6).padEnd(6, " ") + " " + pad3(destU.brg) + "° " + String(Math.round(destU.nm * dk)).padStart(4, " ") + du + " " + destU.eta)
+                : (destU.id.slice(0, 6).padEnd(6, " ") + "      " + String(Math.round(destU.nm * dk)).padStart(4, " ") + du + " " + destU.eta);
+              this.put(g, 10, 1, dln, "white", false);
+            }
+          }
+
+          this.addHLine(g, 10, "green");
+          this.addVLine(g, 16, 11, 12, "green");
+
+          this.put(g, 11, 1, "GS", "green", false);
+          if (gs_kt >= 10) {
+            this.put(g, 11, 4, metric ? (String(Math.round(gs_kmh)).padStart(3, " ") + "KMH") : (String(Math.round(gs_kt)).padStart(3, " ") + "KT"), "white", false);
+            this.put(g, 11, 11, "M" + Math.min(0.99, SIM.mach).toFixed(2).padStart(4, " "), "white", false);
+          } else {
+            this.put(g, 11, 11, "M", "green", false);
+          }
+          this.put(g, 11, 18, "FIR", "green", false);
+
+          var perf = this.computeNavPerf();
+          var srcLbl = perf.eff === "SNS" ? "INS / GNSS"
+            : ((perf.eff.indexOf("INS") === 0 || perf.eff === "DR/NO") ? perf.eff : ("INS / " + perf.eff));
+          this.put(g, 12, 1, "▶" + srcLbl.slice(0, 14), perf.eff === "DR/NO" ? "amber" : "green", true);
+          this.putR(g, 12, 24, getFlightNo().slice(0, 7), "white", true);
+          this.drawScratch(g, true);
+          return;
         }
-        this.put(g, 10, 1, "GS", "green", false);
-        this.put(g, 10, 4, metric ? (String(Math.round(gs_kmh)).padStart(3, " ") + "KMH") : (String(Math.round(gs_kt)).padStart(3, " ") + "KT "), "white", false);
-        this.put(g, 10, 12, "M." + pad2(Math.round(SIM.mach * 100)), "white", false);
-        this.putR(g, 10, 24, this.data_page + "/" + maxP, "cyan", false);
-        var perf = this.computeNavPerf();
-        this.put(g, 11, 1, "NAV (" + (metric ? "METR" : "BRIT") + ")", "green", false); this.putR(g, 11, 23, "XP12 PROG", "green", false);
-        var srcLbl = (perf.eff.indexOf("INS") === 0 || perf.eff === "DR/NO") ? perf.eff : ("INS/" + perf.eff);
-        this.put(g, 12, 1, "▶" + srcLbl, perf.eff === "DR/NO" ? "amber" : "green", true);
-        this.putR(g, 12, 24, "XP PROG▷", "cyan", true);
-        this.drawScratch(g);
+
+        if (pg === 2) {
+          this.put(g, 1, 1, "WPT    BRG   DIST  ETA", "green", false);
+          var shown = 0;
+          for (var s2 = 0; s2 < 9; s2++) {
+            var u2 = upcoming[5 + s2];
+            if (u2) {
+              var ln2 = u2.id.slice(0, 6).padEnd(6, " ") + " " + pad3(u2.brg) + "° " + String(Math.round(u2.nm * dk)).padStart(4, " ") + du + " " + u2.eta;
+              this.put(g, 2 + s2, 1, ln2, "white", false);
+              shown++;
+            }
+          }
+          if (!shown) this.put(g, 5, 3, "-- END OF ROUTE --", "green", false);
+          this.addHLine(g, 10, "green");
+          this.put(g, 11, 1, "RADIO NAV", "green", false); this.putR(g, 11, 24, "XP12 PROG", "green", false);
+          this.put(g, 12, 1, "◁NAV VIM", "cyan", true); this.putR(g, 12, 24, "XP PROG▷", "cyan", true);
+          this.drawScratch(g, true);
+          return;
+        }
+
+        // NAV 3/3: Прогрес / Вітер / TAS-GS / SAT / XTK / ANP-RNP
+        var destU3 = upcoming.length ? upcoming[upcoming.length - 1] : null;
+        var wDisp = metric ? (pad3(SIM.wind_dir) + "°/" + String(Math.round(SIM.wind_spd * 1.852)).padStart(2, " ") + "KMH")
+                           : (pad3(SIM.wind_dir) + "°/" + String(Math.round(SIM.wind_spd)).padStart(2, " ") + "KT");
+        var tasN = metric ? Math.round(SIM.tas_kt * 1.852) : Math.round(SIM.tas_kt);
+        var gsN  = metric ? Math.round(gs_kmh) : Math.round(gs_kt);
+        var spdS = String(tasN).padStart(3, " ") + "/" + String(gsN).padStart(3, " ") + (metric ? "KMH" : "KT");
+        var wt3 = getWeights();
+        var fuelS = metric ? (wt3.fuel_t.toFixed(1) + "T") : (Math.round(wt3.fuel_t * 2.20462262) + "K");
+        var perf3 = this.computeNavPerf();
+
+        this.put(g, 1, 1, "DEST / DTG", "green", false); this.putR(g, 1, 24, "ETA / FUEL", "green", false);
+        if (destU3) {
+          this.put(g, 2, 1, destU3.id.slice(0, 5).padEnd(5, " ") + " " + String(Math.round(destU3.nm * dk)).padStart(4, " ") + du, "white", true);
+          this.putR(g, 2, 24, destU3.eta + " " + fuelS, "white", true);
+        } else {
+          this.put(g, 2, 1, "----- ----" + du, "white", true);
+          this.putR(g, 2, 24, "---- " + fuelS, "white", true);
+        }
+        this.put(g, 3, 1, "WIND (M)", "green", false); this.putR(g, 3, 24, "TAS / GS", "green", false);
+        this.put(g, 4, 1, wDisp, "white", false); this.putR(g, 4, 24, spdS, "white", false);
+        this.put(g, 5, 1, "SAT / MACH", "green", false); this.putR(g, 5, 24, "XTK", "green", false);
+        var oatR = Math.round(SIM.oat_c);
+        this.put(g, 6, 1, (oatR >= 0 ? "+" : "-") + String(Math.abs(oatR)).padStart(2, " ") + "°C / M." + pad2(Math.round(SIM.mach * 100)), "white", false);
+        var xtkAbs3 = Math.abs(xtk_nm) * dk;
+        var xtkSide3 = xtkAbs3 >= 0.05 ? (xtk_nm > 0 ? "L" : "R") : " ";
+        this.putR(g, 6, 24, xtkSide3 + xtkAbs3.toFixed(2) + du, "white", false);
+        this.put(g, 7, 1, "ANP / RNP", "green", false); this.putR(g, 7, 24, "NAV SRC", "green", false);
+        this.put(g, 8, 1, (perf3.anp * dk).toFixed(2) + "/" + (perf3.rnp * dk).toFixed(2) + du, perf3.anp > perf3.rnp ? "amber" : "white", false);
+        this.putR(g, 8, 24, perf3.eff, perf3.eff === "DR/NO" ? "amber" : "green", true);
+
+        this.addHLine(g, 10, "green");
+        this.put(g, 11, 1, "INS / GNSS", "green", false); this.putR(g, 11, 24, "XP12 PROG", "green", false);
+        this.put(g, 12, 1, "◁INS/GNSS", "cyan", true); this.putR(g, 12, 24, "XP PROG▷", "cyan", true);
+        this.drawScratch(g, true);
+      };
+
+      // Сторінка INS / GNSS NAV 1/3..3/3 (нова в v5.9, точний макет фото 3 і 6)
+      CduUnit.prototype.buildInsNav = function (g) {
+        var st = SIM.init, metric = SIM.units_metric === 1, dk = metric ? 1.852 : 1.0, du = metric ? "KM" : "NM";
+        var insLbls = ["OFF","HEAT","ALGN","RDY","NAV","KV"];
+        var insS = SIM.ins_otkaz ? "FAULT" : (SIM.ins_state === 2 ? ("ALGN " + pad2(SIM.ins_pg)) : insLbls[SIM.ins_state]);
+        var insC = SIM.ins_otkaz ? "red" : ((SIM.ins_state === 3 || SIM.ins_state === 4) ? "green" : "amber");
+        var pg = Math.max(1, Math.min(3, this.ins_page || 1));
+        this.ins_page = pg;
+
+        this.put(g, 0, 2, "INS / GNSS NAV", "white", true);
+        this.putR(g, 0, 24, pg + "/3", "cyan", true);
+
+        if (pg === 1) {
+          var pLat = (st.ins_pos_set && st.ins_pos_lat !== null && (SIM.ins_state === 2 || SIM.ins_state === 3)) ? st.ins_pos_lat : SIM.lat;
+          var pLon = (st.ins_pos_set && st.ins_pos_lon !== null && (SIM.ins_state === 2 || SIM.ins_state === 3)) ? st.ins_pos_lon : SIM.lon;
+          this.put(g, 3, 2, "POS1/POS2", "green", false);
+          this.put(g, 4, 2, fmtLatLon(pLat, pLon), "white", true);
+          this.put(g, 5, 2, "MH1/MH2", "green", false);
+          this.put(g, 6, 2, fmtDegMin(SIM.hdg_mag, false, false), "white", true);
+          this.put(g, 7, 2, "TIME utc", "green", false);
+          this.put(g, 8, 2, fmtUtcHms(SIM.zulu_sec), "white", true);
+          if (SIM.ins_otkaz || SIM.ins_state === 2) {
+            this.put(g, 10, 2, "INS I-11: " + insS, insC, false);
+          }
+          this.putR(g, 12, 24, "ALIGN HAE◁", "white", true);
+          this.drawScratch(g, true);
+          return;
+        }
+
+        if (pg === 2) {
+          var perf = this.computeNavPerf();
+          var driftAng = Math.round(((SIM.trk_mag - SIM.hdg_mag + 540) % 360) - 180);
+          this.put(g, 1, 1, "INS I-11 POS", "green", false); this.putR(g, 1, 24, insS, insC, false);
+          this.put(g, 2, 1, fmtLatLon(SIM.lat, SIM.lon), "white", false);
+          this.put(g, 3, 1, "GNSS (GPS/GLONASS)", "green", false);
+          this.putR(g, 3, 24, perf.sns_ok ? "3D OK" : "NO SIG", perf.sns_ok ? "green" : "amber", false);
+          this.put(g, 4, 1, perf.sns_ok ? fmtLatLon(SIM.lat, SIM.lon) : "---°--.-- ---°--.--", perf.sns_ok ? "green" : "amber", false);
+          this.put(g, 5, 1, "MH1 / MH2", "green", false); this.putR(g, 5, 24, "DRIFT / US", "green", false);
+          this.put(g, 6, 1, fmtDegMin(SIM.hdg_mag, false, true) + " " + fmtDegMin(SIM.hdg_mag_2, false, true), "white", false);
+          this.putR(g, 6, 24, (driftAng >= 0 ? "+" : "-") + pad2(Math.abs(driftAng)) + "°", "white", true);
+          this.put(g, 7, 1, "INS DRIFT", "green", false); this.putR(g, 7, 24, "ACTIVE SRC", "green", false);
+          this.put(g, 8, 1, (this.ins_fix_drift * dk).toFixed(2) + " " + du, "white", true);
+          this.putR(g, 8, 24, perf.eff, perf.eff === "DR/NO" ? "amber" : "green", true);
+          this.put(g, 10, 1, "◁MANUAL FIX", "cyan", true); this.putR(g, 10, 24, "INS<-FMS▷", "cyan", true);
+          this.put(g, 12, 1, "◁NAV 1/3", "cyan", true); this.putR(g, 12, 24, "INS MENU▷", "cyan", true);
+          this.drawScratch(g, true);
+          return;
+        }
+
+        // INS / GNSS NAV 3/3
+        var perf3 = this.computeNavPerf();
+        var mLbls = ["AUTO","SNS","DME/DME","VOR/DME","INS"];
+        var d1 = getDmeInfo(1), d2 = getDmeInfo(2);
+        this.put(g, 1, 1, "CORR MODE", "green", false); this.putR(g, 1, 24, "ACTIVE", "green", false);
+        this.put(g, 2, 1, "◁" + mLbls[SIM.cfg.corr_mode_idx], "cyan", true);
+        this.putR(g, 2, 24, perf3.eff, perf3.eff === "DR/NO" ? "amber" : "green", true);
+        this.put(g, 3, 1, "ANP (2σ)", "green", false); this.putR(g, 3, 24, SIM.cfg.rnp_manual_nm ? "RNP (MAN)" : "RNP (AUTO)", "green", false);
+        this.put(g, 4, 1, (perf3.anp * dk).toFixed(2) + " " + du, perf3.anp > perf3.rnp ? "amber" : "white", true);
+        this.putR(g, 4, 24, (perf3.rnp * dk).toFixed(2) + " " + du, "white", true);
+        this.put(g, 5, 1, "DME1 / DME2", "green", false); this.putR(g, 5, 24, "DME CNT", "green", false);
+        this.put(g, 6, 1, (d1.has ? (d1.dist * dk).toFixed(1) : "---") + "/" + (d2.has ? (d2.dist * dk).toFixed(1) : "---") + du, "white", false);
+        this.putR(g, 6, 24, String(perf3.dme_cnt), perf3.dme_cnt > 0 ? "green" : "amber", true);
+        this.put(g, 7, 1, "DISS-013", "green", false); this.putR(g, 7, 24, "MAG VAR", "green", false);
+        this.put(g, 8, 1, SIM.diss_mode === "off" ? "OFF" : (SIM.diss_mode === "mem" ? "MEMORY" : "WORK"), SIM.diss_mode === "work" ? "green" : "amber", true);
+        this.putR(g, 8, 24, fmtDegMin(SIM.mag_var, true), "white", true);
+        this.put(g, 12, 1, "◁NAV 1/3", "cyan", true); this.putR(g, 12, 24, "NAV CORR▷", "cyan", true);
+        this.drawScratch(g, true);
       };
 
       CduUnit.prototype.buildCorr = function (g) {
@@ -1496,9 +1804,9 @@
         this.put(g, 7, 1, "MFD KINO", "green", false); this.putR(g, 7, 24, "ARINC-429", "green", false);
         this.put(g, 8, 1, SIM.mfd.power ? (SIM.mfd.ready ? "RDY OK" : "WARM") : "OFF", SIM.mfd.power && SIM.mfd.ready ? "green" : "amber", true);
         this.putR(g, 8, 24, bus_ok ? "NORM" : "NO SIG", bus_ok ? "green" : "amber", true);
-        this.put(g, 9, 1, "XFILL / SYNC", "green", false); this.putR(g, 9, 24, "SAU SRC", "green", false);
-        this.put(g, 10, 1, (SIM.ffi_ok ? "FFI" : "NOF") + "/" + (SIM.sync_1_2 ? "SYN" : "IND"), SIM.ffi_ok ? "green" : "amber", true);
-        this.putR(g, 10, 24, "FMS", "white", true);
+        this.put(g, 9, 1, "DIAGNOSTIC", "green", false); this.putR(g, 9, 24, "SAU / XFILL", "green", false);
+        this.put(g, 10, 1, "◁DUMP DEBUG", "cyan", true);
+        this.putR(g, 10, 24, "FMS/" + (SIM.ffi_ok ? "FFI" : "NOF"), SIM.ffi_ok ? "white" : "amber", true);
         this.put(g, 11, 2, "FMU MENU", "green", false); this.putR(g, 11, 23, "XP12 FIX", "green", false);
         this.put(g, 12, 1, "◁MENU", "cyan", true); this.putR(g, 12, 24, "XP FIX▷", "cyan", true);
         this.drawScratch(g);
@@ -1533,7 +1841,7 @@
               var it = list[start + s];
               if (!it) continue;
               var gb = gcDistBrg(SIM.lat, SIM.lon, it.lat, it.lon);
-              this.put(g, s * 2 + 1, 2, pad3(gb[1] - SIM.mag_var) + "° " + (it.is_to ? "ACTIVE TO" : "ROUTE"), "green", false);
+              this.put(g, s * 2 + 1, 2, pad3(gb[1] + SIM.mag_var) + "° " + (it.is_to ? "ACTIVE TO" : "ROUTE"), "green", false);
               this.put(g, s * 2 + 2, 1, (it.is_to ? "▶" : "◁") + it.id, it.is_to ? "magenta" : "cyan", true);
               this.putR(g, s * 2 + 2, 24, String(Math.round(gb[0] * dk)).padStart(4, " ") + " " + du, "white", false);
             }
@@ -1571,30 +1879,33 @@
         this.drawScratch(g);
       };
 
+      // Модуль INIT/REF v5.9 (INDEX 1/2 + 2/2, IDENT, POS INIT, NAV DATA, USER DATA, PERF, TAKEOFF, APPROACH, MFD, SETUP)
       CduUnit.prototype.buildInitRef = function (g) {
         var sub = this.init_sub, st = SIM.init, metric = SIM.units_metric === 1;
         if (sub === "index") {
-          this.put(g, 0, 2, "INIT/REF INDEX", "cyan", true); this.putR(g, 0, 24, "1/1", "cyan", true);
-          this.put(g, 1, 1, "AIRCRAFT/DB", "green", false); this.putR(g, 1, 24, "KINO LAYERS", "green", false);
-          this.put(g, 2, 1, "◁IDENT", "cyan", true); this.putR(g, 2, 24, "MFD MENU▷", "cyan", true);
-          this.put(g, 3, 1, "IRS/GPS POS", "green", false); this.putR(g, 3, 24, "A821M SETUP", "green", false);
-          this.put(g, 4, 1, "◁POS INIT", "cyan", true); this.putR(g, 4, 24, "SET UP FMU▷", "cyan", true);
-          this.put(g, 5, 1, "WEIGHT / CRZ", "green", false); this.putR(g, 5, 24, "RADIO NAV", "green", false);
-          this.put(g, 6, 1, "◁PERF INIT", "cyan", true); this.putR(g, 6, 24, "NAV VIM▷", "cyan", true);
-          this.put(g, 7, 1, "V1 / VR / V2", "green", false); this.putR(g, 7, 24, "DIAGNOSTIC", "green", false);
-          this.put(g, 8, 1, "◁TAKEOFF", "cyan", true); this.putR(g, 8, 24, "SYST BITE▷", "cyan", true);
-          this.put(g, 9, 1, "LANDING VREF", "green", false); this.putR(g, 9, 24, "MAIN MENU", "green", false);
-          this.put(g, 10, 1, "◁APPROACH", "cyan", true); this.putR(g, 10, 24, "FMU MENU▷", "cyan", true);
-          this.put(g, 11, 1, "XP12 FMS", "green", false); this.putR(g, 11, 24, "RTE MENU/DB", "green", false);
-          this.put(g, 12, 1, "◁RETURN", "cyan", true); this.putR(g, 12, 24, "XP INDEX▷", "cyan", true);
+          var pg = this.init_idx_page === 2 ? 2 : 1;
+          this.put(g, 0, 4, "INIT/REF INDEX", "cyan", true); this.putR(g, 0, 24, pg + "/2", "cyan", true);
+          if (pg === 1) {
+            this.put(g, 2, 1, "◁IDENT", "cyan", true); this.putR(g, 2, 24, "NAV DATA▷", "cyan", true);
+            this.put(g, 4, 1, "◁POS INIT", "cyan", true); this.putR(g, 4, 24, "USER DATA▷", "cyan", true);
+            this.putR(g, 6, 24, "MFD MENU▷", "cyan", true);
+            this.put(g, 12, 1, "◁SET UP FMU", "cyan", true);
+          } else {
+            this.put(g, 2, 1, "◁PERF INIT", "cyan", true); this.putR(g, 2, 24, "INS/GNSS▷", "cyan", true);
+            this.put(g, 4, 1, "◁TAKEOFF", "cyan", true); this.putR(g, 4, 24, "NAV VIM▷", "cyan", true);
+            this.put(g, 6, 1, "◁APPROACH", "cyan", true); this.putR(g, 6, 24, "SYST BITE▷", "cyan", true);
+            this.put(g, 8, 1, "◁FMU MENU", "cyan", true); this.putR(g, 8, 24, "NAV CORR▷", "cyan", true);
+            this.put(g, 10, 1, "◁RETURN", "cyan", true); this.putR(g, 10, 24, "XP INDEX▷", "cyan", true);
+            this.put(g, 12, 1, "◁INDEX 1/2", "cyan", true); this.putR(g, 12, 24, "ROUTE▷", "cyan", true);
+          }
         } else if (sub === "ident") {
           this.put(g, 0, 2, "IDENT", "cyan", true); this.putR(g, 0, 24, "1/1", "cyan", true);
           this.put(g, 1, 1, "MODEL", "green", false); this.putR(g, 1, 24, "ENGINES", "green", false);
-          this.put(g, 2, 1, "IL-76TD-90VD", "white", true); this.putR(g, 2, 24, "PS-90A-76", "white", true);
+          this.put(g, 2, 1, "IL-76TD-90", "white", true); this.putR(g, 2, 24, "PS-90A-76", "white", true);
           this.put(g, 3, 1, "NAV DATA", "green", false); this.putR(g, 3, 24, "ACTIVE PERIOD", "green", false);
           this.put(g, 4, 1, "AIRAC 2612", "green", true); this.putR(g, 4, 24, "26NOV-24DEC", "white", false);
           this.put(g, 5, 1, "OP PROGRAM", "green", false); this.putR(g, 5, 24, "CDU / LEAD", "green", false);
-          this.put(g, 6, 1, "A821M V5.7", "white", true); this.putR(g, 6, 24, "CDU" + this.idx + "/FMC" + SIM.master_cdu, "cyan", true);
+          this.put(g, 6, 1, "A821M V5.9", "white", true); this.putR(g, 6, 24, "CDU" + this.idx + "/FMC" + SIM.master_cdu, "cyan", true);
           this.put(g, 7, 1, "DB SOURCE", "green", false); this.putR(g, 7, 24, "UNITS", "green", false);
           this.put(g, 8, 1, "NAVIGRAPH", "white", true); this.putR(g, 8, 24, metric ? "METR (T)▷" : "BRIT(LB)▷", "cyan", true);
           this.put(g, 9, 1, "MTOW / MLW", "green", false); this.putR(g, 9, 24, "CROSSFILL", "green", false);
@@ -1603,37 +1914,76 @@
           this.put(g, 11, 2, "INIT/REF", "green", false); this.putR(g, 11, 24, "NEXT STEP", "green", false);
           this.put(g, 12, 1, "◁INDEX", "cyan", true); this.putR(g, 12, 24, "POS INIT▷", "cyan", true);
         } else if (sub === "pos") {
-          var insLbls = ["OFF","HEAT","ALGN","RDY","NAV","KV"];
-          var insS = SIM.ins_state === 2 ? ("ALGN " + pad2(SIM.ins_pg)) : ("INS:" + insLbls[SIM.ins_state]);
-          var insC = (SIM.ins_state === 3 || SIM.ins_state === 4) ? "green" : "amber";
-          this.put(g, 0, 2, "POS INIT", "cyan", true);
-          this.putR(g, 0, 24, pad2(Math.floor((SIM.zulu_sec % 86400) / 3600)) + ":" + pad2(Math.floor((SIM.zulu_sec % 3600) / 60)) + "Z", "cyan", true);
-          this.put(g, 1, 1, "REF AIRPORT", "green", false); this.putR(g, 1, 24, "GATE/STAND", "green", false);
-          this.put(g, 2, 1, st.ref_icao ? ("◁" + st.ref_icao) : "◁□□□□", st.ref_icao ? "cyan" : "amber", true);
-          this.putR(g, 2, 24, (st.gate || "-----") + "▷", "white", true);
-          this.put(g, 3, 1, "REF APT POS", "green", false); this.putR(g, 3, 24, "COPY->SP", "green", false);
-          if (st.ref_lat !== null) {
-            this.put(g, 4, 1, fmtLatLon(st.ref_lat, st.ref_lon), "white", false); this.putR(g, 4, 24, "CPY▷", "cyan", true);
+          var fmuLat = (st.ins_pos_set && st.ins_pos_lat !== null) ? st.ins_pos_lat : SIM.lat;
+          var fmuLon = (st.ins_pos_set && st.ins_pos_lon !== null) ? st.ins_pos_lon : SIM.lon;
+          var elvM = st.ref_elev_m !== null ? st.ref_elev_m : SIM.elev_m;
+          var elvS = metric ? (Math.round(elvM) + "M") : (Math.round(elvM / 0.3048) + "FT");
+          this.put(g, 0, 8, "POS INIT", "cyan", true); this.putR(g, 0, 24, "1/1", "cyan", true);
+          this.put(g, 1, 1, "FMU POS", "green", false);
+          this.putR(g, 2, 24, fmtLatLon(fmuLat, fmuLon), "white", true);
+          this.put(g, 3, 1, "REF AIRPORT", "green", false);
+          if (st.ref_icao && st.ref_lat !== null) {
+            this.put(g, 4, 1, st.ref_icao.slice(0, 4), "white", true);
+            this.putR(g, 4, 24, fmtLatLon(st.ref_lat, st.ref_lon), "white", true);
           } else {
-            this.put(g, 4, 1, "---°--.- ----°--.-", "white", false); this.putR(g, 4, 24, "NRST▷", "cyan", true);
+            this.put(g, 4, 1, "□□□□", "amber", true);
+            this.putR(g, 4, 24, "---°--.-- ---°--.--", "white", false);
           }
-          this.put(g, 5, 1, "SNS/GPS POS", "green", false); this.putR(g, 5, 24, "COPY->SP", "green", false);
-          this.put(g, 6, 1, fmtLatLon(SIM.lat, SIM.lon), "green", false); this.putR(g, 6, 24, "CPY▷", "cyan", true);
-          this.put(g, 7, 1, "SET INS I-11 POS", "green", false); this.putR(g, 7, 24, insS, insC, false);
-          if (st.ins_pos_set && st.ins_pos_lat !== null) {
-            this.put(g, 8, 1, "◁" + fmtLatLon(st.ins_pos_lat, st.ins_pos_lon), "green", false); this.putR(g, 8, 24, "SET▷", "cyan", true);
+          this.putR(g, 5, 24, "ELEVATION", "green", false);
+          this.putR(g, 6, 24, elvS, "white", true);
+          this.put(g, 7, 1, "UTC", "green", false); this.putR(g, 7, 24, "DATE", "green", false);
+          this.put(g, 8, 1, fmtUtcHms(SIM.zulu_sec), "white", true);
+          this.putR(g, 8, 24, fmtDateA821(), "white", true);
+          this.put(g, 9, 1, "VAR", "green", false);
+          this.put(g, 10, 1, fmtDegMin(SIM.mag_var, true), "white", true);
+          this.putR(g, 10, 24, "RESET▷", "cyan", true);
+          this.put(g, 12, 1, "◁INIT/REF", "cyan", true); this.putR(g, 12, 24, "ROUTE▷", "cyan", true);
+        } else if (sub === "nav_data") {
+          var item = this.nav_data_item;
+          this.put(g, 0, 5, "NAV DATA", "cyan", true); this.putR(g, 0, 24, "1/1", "cyan", true);
+          this.put(g, 1, 1, "WPT IDENT", "green", false); this.putR(g, 1, 24, "TYPE / AIRAC", "green", false);
+          if (item) {
+            this.put(g, 2, 1, "◁" + item.id, "cyan", true);
+            this.putR(g, 2, 24, item.type_lbl + " 2612", "green", false);
+            this.put(g, 3, 1, "POSITION", "green", false); this.putR(g, 3, 24, "COPY->SP", "green", false);
+            this.put(g, 4, 1, fmtLatLon(item.lat, item.lon), "white", false); this.putR(g, 4, 24, "CPY▷", "cyan", true);
+            this.put(g, 5, 1, "NAME", "green", false);
+            this.put(g, 6, 1, (item.name || "-----").toUpperCase().slice(0, 24), "white", false);
+            var gbi = gcDistBrg(SIM.lat, SIM.lon, item.lat, item.lon);
+            this.put(g, 7, 1, "BRG / DIST", "green", false); this.putR(g, 7, 24, item.freq_s ? "FREQ" : "ELEV", "green", false);
+            this.put(g, 8, 1, pad3(gbi[1] + SIM.mag_var) + "° / " + (gbi[0] * (metric ? 1.852 : 1)).toFixed(1) + (metric ? "KM" : "NM"), "white", false);
+            if (item.freq_s) this.putR(g, 8, 24, item.freq_s, "white", true);
+            else this.putR(g, 8, 24, metric ? (Math.round(item.elev_m || 0) + "M") : (Math.round((item.elev_m || 0) / 0.3048) + "FT"), "white", true);
           } else {
-            this.put(g, 8, 1, "◁□□°□□.□ □□□°□□.□", "amber", false); this.putR(g, 8, 24, "BIND▷", "cyan", true);
+            this.put(g, 2, 1, "◁□□□□□", "amber", true); this.putR(g, 2, 24, "AIRAC 2612", "green", false);
+            this.put(g, 5, 2, "ENTER APT/VOR/NDB/FIX", "green", false);
+            this.put(g, 6, 2, "AND PRESS LSK 1L", "white", false);
+            this.put(g, 8, 2, "SOURCE: NAVIGRAPH", "white", false);
           }
-          this.put(g, 9, 1, "MAG VAR / HDG", "green", false); this.putR(g, 9, 24, "INS PANEL", "green", false);
-          this.put(g, 10, 1, "E07.5° / " + pad3(SIM.hdg_mag) + "°M", "white", false); this.putR(g, 10, 24, "INS MENU▷", "cyan", true);
-          this.put(g, 11, 2, "INIT/REF", "green", false); this.putR(g, 11, 24, "NEXT STEP", "green", false);
-          this.put(g, 12, 1, "◁INDEX", "cyan", true); this.putR(g, 12, 24, "PERF INIT▷", "cyan", true);
+          this.put(g, 11, 2, "INIT/REF", "green", false); this.putR(g, 11, 24, "XP12 DB", "green", false);
+          this.put(g, 12, 1, "◁INIT/REF", "cyan", true); this.putR(g, 12, 24, "XP INDEX▷", "cyan", true);
+        } else if (sub === "user_data") {
+          this.put(g, 0, 5, "USER DATA", "cyan", true); this.putR(g, 0, 24, "1/1", "cyan", true);
+          for (var uwi = 0; uwi < 4; uwi++) {
+            var uw = st.user_wpts[uwi], rl = uwi * 2 + 1, rv = uwi * 2 + 2;
+            if (uw) {
+              this.put(g, rl, 1, "UW" + (uwi + 1) + " " + uw.id, "green", false);
+              this.putR(g, rl, 24, "DEL=CLR", "green", false);
+              this.put(g, rv, 1, "◁" + fmtLatLon(uw.lat, uw.lon), "white", false);
+            } else {
+              this.put(g, rl, 1, "USER WPT " + (uwi + 1), "green", false);
+              this.put(g, rv, 1, "◁-----", "cyan", true);
+            }
+          }
+          this.put(g, 9, 1, "FMT: ID/LATLON OR PPOS", "green", false);
+          this.putR(g, 10, 24, "SAVE PPOS▷", "cyan", true);
+          this.put(g, 12, 1, "◁INIT/REF", "cyan", true); this.putR(g, 12, 24, "POS INIT▷", "cyan", true);
         } else if (sub === "perf") {
           var wt = getWeights();
           var crzM = Math.round((st.crz_alt_ft * 0.3048) / 50) * 50, crzFl = Math.round(st.crz_alt_ft / 100);
           var taM = Math.round((st.trans_alt_ft * 0.3048) / 50) * 50;
           var crzMi = Math.min(78, Math.max(72, Math.round(73 + st.cost_index * 0.05)));
+          var oatP = Math.round(SIM.oat_c);
           this.put(g, 0, 2, "PERF INIT " + (metric ? "(T)" : "(KLB)"), "cyan", true); this.putR(g, 0, 24, "1/1", "cyan", true);
           this.put(g, 1, 1, wt.is_manual ? "GROSS WT (MAN)" : "GROSS WT (LIVE)", "green", false); this.putR(g, 1, 24, "CRZ ALT", "green", false);
           this.put(g, 2, 1, "◁" + fmtWtVal(wt.gw_t, metric), wt.gw_t > 195 ? "red" : "white", true);
@@ -1643,7 +1993,7 @@
           this.putR(g, 4, 24, st.cost_index + "▷", "cyan", true);
           this.put(g, 5, 1, wt.is_manual ? "ZFW (MANUAL)" : "ZFW (XP12)", "green", false); this.putR(g, 5, 24, "CRZ M / OAT", "green", false);
           this.put(g, 6, 1, "◁" + fmtWtVal(wt.zfw_t, metric), "white", true);
-          this.putR(g, 6, 24, "M." + crzMi + " +" + Math.round(SIM.oat_c) + "°C", "white", false);
+          this.putR(g, 6, 24, "M." + crzMi + " " + (oatP >= 0 ? "+" : "") + oatP + "°C", "white", false);
           this.put(g, 7, 1, "RESERVES", "green", false); this.putR(g, 7, 24, "TRANS ALT", "green", false);
           this.put(g, 8, 1, "◁" + fmtWtVal(st.reserves_t, metric), wt.fuel_t < st.reserves_t ? "amber" : "white", true);
           this.putR(g, 8, 24, (metric ? (taM + "M") : (Math.round(st.trans_alt_ft) + "FT")) + "▷", "cyan", true);
@@ -1655,7 +2005,7 @@
         } else if (sub === "takeoff") {
           var wt2 = getWeights(), spd = calcTakeoffSpeeds(wt2.gw_t, st.to_flaps, st.to_rwy_wet, SIM.oat_c, SIM.elev_m, wt2.cg_mac);
           var v1 = st.v1_ovr_kmh || spd[0], vr = st.vr_ovr_kmh || spd[1], v2 = st.v2_ovr_kmh || spd[2];
-          var thrN = ["TO 100%", "TO-1 95%", "TO-2 90%"];
+          var thrN = ["TO 100%", "TO-1 95%", "TO-2 90%"], oatT = Math.round(SIM.oat_c);
           this.put(g, 0, 1, "TAKEOFF REF " + (metric ? "(KMH)" : "(KT)"), "cyan", true); this.putR(g, 0, 24, "1/1", "cyan", true);
           this.put(g, 1, 2, "FLAPS", "green", false); this.putR(g, 1, 24, st.v1_set ? "V1 (SET)" : "V1 (CALC*)", "green", false);
           this.put(g, 2, 1, "◁FLAPS " + st.to_flaps + "°", "cyan", true);
@@ -1664,7 +2014,7 @@
           this.put(g, 4, 1, "◁" + thrN[st.to_thrust], "cyan", true);
           this.putR(g, 4, 24, kmhToDisp(vr, metric) + "▷", st.vr_set ? "green" : "white", st.vr_set);
           this.put(g, 5, 2, "RWY / OAT", "green", false); this.putR(g, 5, 24, st.v2_set ? "V2 (SET)" : "V2 (CALC*)", "green", false);
-          this.put(g, 6, 1, "◁" + (st.to_rwy_wet ? "WET" : "DRY") + " +" + Math.round(SIM.oat_c) + "°C", "cyan", true);
+          this.put(g, 6, 1, "◁" + (st.to_rwy_wet ? "WET" : "DRY") + " " + (oatT >= 0 ? "+" : "") + oatT + "°C", "cyan", true);
           this.putR(g, 6, 24, kmhToDisp(v2, metric) + "▷", st.v2_set ? "green" : "white", st.v2_set);
           this.put(g, 7, 1, wt2.cg_manual ? "TOW/CG/TRIM" : "TOW/CG*/TRIM", "green", false); this.putR(g, 7, 24, "V2+15/UP*", "green", false);
           this.put(g, 8, 1, fmtWtCompact(wt2.gw_t, metric) + " " + Math.round(wt2.cg_mac) + "% " + spd[4].toFixed(1), wt2.gw_t > 195 ? "red" : "green", false);
@@ -1682,7 +2032,7 @@
           this.put(g, 2, 1, fmtWtVal(wt3.gw_t, metric), wt3.gw_t > 155 ? "amber" : "white", true);
           this.putR(g, 2, 24, (st.app_flaps === 43 ? "▶" : "") + "43°/" + kmhToDisp(app[43], metric) + "▷", st.app_flaps === 43 ? "green" : "cyan", true);
           this.put(g, 3, 1, "CUR FLP / QNH", "green", false);
-          this.put(g, 4, 1, String(SIM.flap_deg).padStart(2, " ") + "° / 1013", "white", true);
+          this.put(g, 4, 1, String(SIM.flap_deg).padStart(2, " ") + "° / " + Math.round(SIM.qnh_inhg * 33.8639), "white", true);
           this.putR(g, 4, 24, (st.app_flaps === 30 ? "▶" : "") + "30°/" + kmhToDisp(app[30], metric) + "▷", st.app_flaps === 30 ? "green" : "cyan", true);
           this.put(g, 5, 1, "ILS1 FREQ/CRS", "green", false);
           this.put(g, 6, 1, (SIM.nav1_hz / 100).toFixed(2) + "/" + pad3(SIM.nav1_obs) + "°", "white", false);
@@ -1715,8 +2065,8 @@
           this.put(g, 9, 1, "VERT PROFILE", "green", false); this.putR(g, 9, 24, "MFD POWER", "green", false);
           this.put(g, 10, 1, "◁VSD ", "cyan", true); this.put(g, 10, 6, m.vsd ? "ON" : "OFF", m.vsd ? "green" : "white", true);
           this.putR(g, 10, 24, m.power ? "PWR ON▷" : "PWR OFF▷", m.power ? "green" : "amber", true);
-          this.put(g, 11, 2, "INIT/REF", "green", false); this.putR(g, 11, 24, "MINI-ND", "green", false);
-          this.put(g, 12, 1, "◁INDEX", "cyan", true); this.putR(g, 12, 24, "MFD SVG▷", "cyan", true);
+          this.put(g, 11, 2, "INIT/REF", "green", false); this.putR(g, 11, 24, "2D POPUP", "green", false);
+          this.put(g, 12, 1, "◁INDEX", "cyan", true); this.putR(g, 12, 24, "MFD 2D▷", "cyan", true);
         } else if (sub === "setup") {
           var mL = ["AUTO","SNS","DME/DME","VOR/DME","INS"];
           var taM2 = Math.round((st.trans_alt_ft * 0.3048) / 50) * 50;
@@ -1815,7 +2165,7 @@
       };
       CduUnit.prototype.runDumpDebug = function () {
         var d1 = getDmeInfo(1), d2 = getDmeInfo(2);
-        logLine("[FMS_DUMP] CDU" + this.idx + " MODE=" + this.page_mode + " SYNC=" + (SIM.sync_1_2 === 1) + " FFI=" + SIM.ffi_ok + " METR=" + (SIM.units_metric === 1) + " MASTER=" + SIM.master_cdu + " bus=" + SIM.bus_v.toFixed(1) + "V dme=(" + (d1.freq ? Math.round(d1.freq * 100) : "nil") + "," + (d2.freq ? Math.round(d2.freq * 100) : "nil") + ")");
+        logLine("[FMS_DUMP v5.9] CDU" + this.idx + " MODE=" + this.page_mode + " SYNC=" + (SIM.sync_1_2 === 1) + " FFI=" + SIM.ffi_ok + " METR=" + (SIM.units_metric === 1) + " MASTER=" + SIM.master_cdu + " bus=" + SIM.bus_v.toFixed(1) + "V dme=(" + (d1.freq ? Math.round(d1.freq * 100) : "nil") + "," + (d2.freq ? Math.round(d2.freq * 100) : "nil") + ")");
         this.pushMsg("DUMP WRITTEN TO LOG", false);
       };
 
@@ -1828,20 +2178,42 @@
         if (type === "char") { if (Array.from(this.scratch).length < 22) this.scratch += val; return; }
         if (type === "func") {
           if (val === "INIT_REF") {
-            if (this.page_mode === "init_ref") {
-              if (this.init_sub === "index") { this.page_mode = "xp"; this.xp_sub = "index"; }
-              else this.init_sub = "index";
-            } else { this.page_mode = "init_ref"; this.init_sub = "index"; }
+            // Реальна логіка А821М v5.9: одне натискання завжди відкриває INIT/REF INDEX 1/2
+            this.page_mode = "init_ref";
+            this.init_sub = "index";
+            this.init_idx_page = 1;
             return;
           }
           if (val === "MENU") { this.page_mode = this.page_mode === "menu" ? "xp" : "menu"; return; }
           if (val === "MSG")  { this.page_mode = this.page_mode === "msg"  ? "xp" : "msg";  return; }
-          if (val === "NAV")  { this.page_mode = this.page_mode === "nav"  ? "xp" : "nav";  return; }
-          if (val === "DATA") { this.page_mode = this.page_mode === "data" ? "xp" : "data"; this.data_page = 1; return; }
-          if (val === "CORR") { this.page_mode = this.page_mode === "corr" ? "xp" : "corr"; return; }
-          if (val === "SYST") { this.page_mode = this.page_mode === "syst" ? "xp" : "syst"; return; }
+          if (val === "NAV")  {
+            // v5.9: NAV відкриває основну польотну сторінку NAV HH:MM 1/3
+            if (this.page_mode === "nav") {
+              if (this.nav_page !== 1) this.nav_page = 1;
+              else this.page_mode = "xp";
+            } else { this.page_mode = "nav"; this.nav_page = 1; }
+            return;
+          }
+          if (val === "DATA") {
+            // v5.9: DATA відкриває радіонавігацію NAV VIM MANUAL 1/2
+            if (this.page_mode === "nav_vim") {
+              if (this.nav_vim_page !== 1) this.nav_vim_page = 1;
+              else this.page_mode = "xp";
+            } else { this.page_mode = "nav_vim"; this.nav_vim_page = 1; }
+            return;
+          }
+          if (val === "CORR") {
+            if (this.page_mode === "corr") { this.page_mode = "xp"; this.xp_sub = "dir_intc"; }
+            else this.page_mode = "corr";
+            return;
+          }
+          if (val === "SYST") {
+            if (this.page_mode === "syst") { this.page_mode = "xp"; this.xp_sub = "fix"; }
+            else this.page_mode = "syst";
+            return;
+          }
           if (val === "HOLD") {
-            if (this.page_mode === "hold") { this.page_mode = "xp"; this.xp_sub = "legs"; }
+            if (this.page_mode === "hold") { this.page_mode = "xp"; this.xp_sub = "hold"; }
             else { this.page_mode = "hold"; this.hold_sub = (SIM.hold.pending || SIM.hold.active) ? "params" : "pick"; this.hold_page = 1; }
             return;
           }
@@ -1872,7 +2244,7 @@
               SIM.hold.active = {
                 fix: p.fix, lat: p.lat, lon: p.lon, inbd_deg: p.inbd_deg, turn_dir: p.turn_dir,
                 leg_min: p.leg_min, leg_dist_nm: p.leg_dist_nm, state: state, phase: phase,
-                entry_type: entry, outb_t: 0, leg_nm: p.leg_dist_nm > 0 ? p.leg_dist_nm : 4.0, r_turn_nm: 1.5
+                entry_type: entry, outb_t: 0, leg_nm: p.leg_dist_nm > 0 ? p.leg_dist_nm : 4.0, r_turn_nm: 1.5, abeam_ok: false
               };
               SIM.hold.pending = null;
               this.pushMsg("ACT HOLD " + SIM.hold.active.fix + " (" + entry + ")", false);
@@ -1885,15 +2257,25 @@
             else if (this.scratch) { var chs = Array.from(this.scratch); chs.pop(); this.scratch = chs.join(""); }
             return;
           }
-          if (val === "DEL") { this.scratch = ""; return; }
+          if (val === "DEL") {
+            // v5.9 фікс DEL: якщо порожній — вставляє "DEL" (для видалення USER WPT / FLT NO), інакше очищує
+            this.scratch = this.scratch === "" ? "DEL" : "";
+            return;
+          }
           if (val === "NEXT" || val === "PREV") {
             var d = val === "NEXT" ? 1 : -1;
-            if (this.page_mode === "data") this.data_page += d;
-            else if (this.page_mode === "nav") this.nav_page = this.nav_page === 1 ? 2 : 1;
-            else if (this.page_mode === "hold" && this.hold_sub === "pick") this.hold_page += d;
-            else if (this.page_mode === "init_ref") {
-              var order = ["index","ident","pos","perf","takeoff","approach","mfd","setup"];
-              this.init_sub = order[(order.indexOf(this.init_sub) + d + order.length) % order.length];
+            if (this.page_mode === "nav") {
+              var np = this.nav_page + d;
+              this.nav_page = np > 3 ? 1 : (np < 1 ? 3 : np);
+            } else if (this.page_mode === "nav_vim") {
+              this.nav_vim_page = this.nav_vim_page === 1 ? 2 : 1;
+            } else if (this.page_mode === "ins_nav") {
+              var ip = this.ins_page + d;
+              this.ins_page = ip > 3 ? 1 : (ip < 1 ? 3 : ip);
+            } else if (this.page_mode === "hold" && this.hold_sub === "pick") {
+              this.hold_page += d;
+            } else if (this.page_mode === "init_ref" && this.init_sub === "index") {
+              this.init_idx_page = this.init_idx_page === 1 ? 2 : 1;
             }
             return;
           }
@@ -1907,17 +2289,17 @@
         if (this.page_mode === "menu") {
           if (sfx === "ls_1l" || sfx === "ls_6r") this.page_mode = "xp";
           else if (sfx === "ls_1r") this.toggleMaster();
-          else if (sfx === "ls_2l") this.page_mode = "nav";
-          else if (sfx === "ls_2r") { this.page_mode = "data"; this.data_page = 1; }
+          else if (sfx === "ls_2l") { this.page_mode = "nav_vim"; this.nav_vim_page = 1; }
+          else if (sfx === "ls_2r") { this.page_mode = "nav"; this.nav_page = 1; }
           else if (sfx === "ls_3l") this.toggleSync();
           else if (sfx === "ls_3r") this.toggleUnits();
           else if (sfx === "ls_4l") this.crossfill(1, 2);
           else if (sfx === "ls_4r") this.crossfill(2, 1);
           else if (sfx === "ls_5l") this.page_mode = "syst";
-          else if (sfx === "ls_5r") this.runDumpDebug();
+          else if (sfx === "ls_5r") { this.page_mode = "ins_nav"; this.ins_page = 1; }
           else if (sfx === "ls_6l") this.pushMsg("INS MENU TOGGLED", false);
-        } else if (this.page_mode === "nav") {
-          if (this.nav_page === 2) {
+        } else if (this.page_mode === "nav_vim") {
+          if (this.nav_vim_page === 2) {
             if (sfx === "ls_1l" || sfx === "ls_1r") {
               var hz = parseNavFreq(sp), i = sfx === "ls_1l" ? 1 : 2;
               if (hz) { if (i === 1) SIM.dme1_hz = hz; else SIM.dme2_hz = hz; this.scratch = ""; this.pushMsg("DME" + i + " " + (hz / 100).toFixed(2) + " SET", false); }
@@ -1942,9 +2324,9 @@
                   this.scratch = ""; this.pushMsg("ADF" + k + " STBY " + khz2 + " SET", false);
                 } else this.pushMsg("ADF RANGE: 100-1799");
               }
-            } else if (sfx === "ls_5l") this.nav_page = 1;
+            } else if (sfx === "ls_5l") this.nav_vim_page = 1;
             else if (sfx === "ls_6l") this.page_mode = "menu";
-            else if (sfx === "ls_6r") this.page_mode = "xp";
+            else if (sfx === "ls_6r") { this.page_mode = "nav"; this.nav_page = 1; }
           } else {
             if (sfx === "ls_1l" || sfx === "ls_1r") {
               var hz1 = parseNavFreq(sp), idx = sfx === "ls_1l" ? 1 : 2;
@@ -1956,6 +2338,19 @@
                 if (idx2 === 1) SIM.nav1_obs = normDeg(deg); else SIM.nav2_obs = normDeg(deg);
                 this.scratch = ""; this.pushMsg("OBS" + idx2 + " " + pad3(deg) + "° SET", false);
               } else this.pushMsg("INVALID CRS (0-360)");
+            } else if (sfx === "ls_3l" || sfx === "ls_3r") {
+              var parts = sp.split("/");
+              var hzIls = parseNavFreq(parts[0]), idxI = sfx === "ls_3l" ? 1 : 2;
+              if (hzIls) {
+                if (idxI === 1) SIM.nav1_hz = hzIls; else SIM.nav2_hz = hzIls;
+                if (parts[1]) {
+                  var cdeg = Number(parts[1]);
+                  if (isFinite(cdeg) && cdeg >= 0 && cdeg <= 360) {
+                    if (idxI === 1) SIM.nav1_obs = normDeg(cdeg); else SIM.nav2_obs = normDeg(cdeg);
+                  }
+                }
+                this.scratch = ""; this.pushMsg("ILS" + idxI + " " + (hzIls / 100).toFixed(2) + " SET", false);
+              } else this.pushMsg("FORMAT: 110.30/056");
             } else if (sfx === "ls_4l" || sfx === "ls_4r") {
               var idx3 = sfx === "ls_4l" ? 1 : 2;
               if (!sp) {
@@ -1967,14 +2362,70 @@
                 if (hzS) { if (idx3 === 1) SIM.nav1_stby_hz = hzS; else SIM.nav2_stby_hz = hzS; this.scratch = ""; this.pushMsg("STBY " + (hzS / 100).toFixed(2) + " SET", false); }
                 else this.pushMsg("INVALID STBY FREQ");
               }
-            } else if (sfx === "ls_5l") this.nav_page = 2;
-            else if (sfx === "ls_5r") SIM.cfg.nav_sel_mode = SIM.cfg.nav_sel_mode === "MANUAL" ? "AUTO" : "MANUAL";
-            else if (sfx === "ls_6l") this.page_mode = "menu";
-            else if (sfx === "ls_6r") this.page_mode = "xp";
+            } else if (sfx === "ls_5l") this.nav_vim_page = 2;
+            else if (sfx === "ls_5r") {
+              SIM.cfg.nav_sel_mode_2 = SIM.cfg.nav_sel_mode_2 === "MANUAL" ? "AUTO" : "MANUAL";
+              this.pushMsg("VIM-2 TUN: " + SIM.cfg.nav_sel_mode_2, false);
+            } else if (sfx === "ls_6l") {
+              SIM.cfg.nav_sel_mode_1 = SIM.cfg.nav_sel_mode_1 === "MANUAL" ? "AUTO" : "MANUAL";
+              this.pushMsg("VIM-1 TUN: " + SIM.cfg.nav_sel_mode_1, false);
+            } else if (sfx === "ls_6r") { this.page_mode = "nav"; this.nav_page = 1; }
           }
-        } else if (this.page_mode === "data") {
-          if (sfx === "ls_6l") this.page_mode = "menu";
-          else if (sfx === "ls_6r") { this.page_mode = "xp"; this.xp_sub = "legs"; }
+        } else if (this.page_mode === "nav") {
+          if (this.nav_page === 1) {
+            if (sfx === "ls_6l") { this.page_mode = "ins_nav"; this.ins_page = 1; }
+            else if (sfx === "ls_6r") {
+              if (!sp) this.pushMsg("ENTER FLT NO (2-7 CHR)", false);
+              else if (sp === "DEL" || sp === "CLR") { SIM.init.flt_no = ""; this.scratch = ""; this.pushMsg("FLT NO RESET TO TAIL", false); }
+              else if (sp.length >= 2 && sp.length <= 7) { SIM.init.flt_no = sp; this.scratch = ""; this.pushMsg("FLT NO " + sp + " SET", false); }
+              else this.pushMsg("FLT NO: 2..7 CHARS");
+            }
+          } else if (this.nav_page === 2) {
+            if (sfx === "ls_6l") { this.page_mode = "nav_vim"; this.nav_vim_page = 1; }
+            else if (sfx === "ls_6r") { this.page_mode = "xp"; this.xp_sub = "prog"; }
+          } else {
+            if (sfx === "ls_6l") { this.page_mode = "ins_nav"; this.ins_page = 1; }
+            else if (sfx === "ls_6r") { this.page_mode = "xp"; this.xp_sub = "prog"; }
+          }
+        } else if (this.page_mode === "ins_nav") {
+          if (this.ins_page === 1) {
+            if (sfx === "ls_2l") {
+              if (!sp) { this.scratch = fmtLatLonSp(SIM.lat, SIM.lon); this.pushMsg("POS1/2 -> SCRATCHPAD", false); }
+              else {
+                var ll = parseLatLon(sp);
+                if (ll) { this.scratch = ""; this.bindInsPos(ll[0], ll[1]); }
+                else this.pushMsg("FMT: N5025.10E12724.62");
+              }
+            } else if (sfx === "ls_6r") {
+              if (sp) {
+                var ll2 = parseLatLon(sp);
+                if (ll2) { this.scratch = ""; this.bindInsPos(ll2[0], ll2[1]); }
+                else this.pushMsg("FMT: N5025.10E12724.62");
+              } else {
+                var stI = SIM.init;
+                var useRef = stI.ref_lat !== null && gcDistBrg(SIM.lat, SIM.lon, stI.ref_lat, stI.ref_lon)[0] < 5.0;
+                this.bindInsPos(useRef ? stI.ref_lat : SIM.lat, useRef ? stI.ref_lon : SIM.lon);
+              }
+            }
+          } else if (this.ins_page === 2) {
+            if (sfx === "ls_5l") { this.ins_fix_drift = 0; this.pushMsg("INS MANUAL FIX OK", false); }
+            else if (sfx === "ls_5r") this.pushMsg("ROUTE SENT TO INS", false);
+            else if (sfx === "ls_6l") { this.page_mode = "nav"; this.nav_page = 1; }
+            else if (sfx === "ls_6r") this.pushMsg("INS MENU TOGGLED", false);
+          } else {
+            if (sfx === "ls_1l") {
+              SIM.cfg.corr_mode_idx = (SIM.cfg.corr_mode_idx + 1) % 5;
+              this.pushMsg("CORR MODE: " + ["AUTO","SNS","DME/DME","VOR/DME","INS"][SIM.cfg.corr_mode_idx], false);
+            } else if (sfx === "ls_2r") {
+              if (!sp) { SIM.cfg.rnp_manual_nm = null; this.pushMsg("RNP SET TO AUTO", false); }
+              else {
+                var rvI = Number(sp);
+                if (rvI >= 0.1 && rvI <= 20) { SIM.cfg.rnp_manual_nm = metric ? rvI / 1.852 : rvI; this.scratch = ""; this.pushMsg("RNP " + rvI.toFixed(2) + (metric ? " KM" : " NM") + " SET", false); }
+                else this.pushMsg("RNP RANGE: 0.1-20.0");
+              }
+            } else if (sfx === "ls_6l") { this.page_mode = "nav"; this.nav_page = 1; }
+            else if (sfx === "ls_6r") this.page_mode = "corr";
+          }
         } else if (this.page_mode === "corr") {
           if (sfx === "ls_1l") {
             SIM.cfg.corr_mode_idx = (SIM.cfg.corr_mode_idx + 1) % 5;
@@ -1989,18 +2440,26 @@
           } else if (sfx === "ls_4l") { this.ins_fix_drift = 0; this.pushMsg("INS MANUAL FIX OK", false); }
           else if (sfx === "ls_4r") this.pushMsg("ROUTE SENT TO INS", false);
           else if (sfx === "ls_6l") this.page_mode = "menu";
-          else if (sfx === "ls_6r") { this.page_mode = "xp"; this.xp_sub = "legs"; }
+          else if (sfx === "ls_6r") { this.page_mode = "xp"; this.xp_sub = "dir_intc"; }
         } else if (this.page_mode === "syst") {
           if (sfx === "ls_1r") this.toggleMaster();
+          else if (sfx === "ls_5l") this.runDumpDebug();
           else if (sfx === "ls_6l") this.page_mode = "menu";
-          else if (sfx === "ls_6r") { this.page_mode = "xp"; this.xp_sub = "legs"; }
+          else if (sfx === "ls_6r") { this.page_mode = "xp"; this.xp_sub = "fix"; }
         } else if (this.page_mode === "msg") {
           if (sfx === "ls_6l") { this.messages = []; this.status_msg = ""; this.unread_msg = false; }
           else if (sfx === "ls_6r") this.page_mode = "xp";
         } else if (this.page_mode === "hold") {
           this.handleHoldLsk(sfx, sp);
-        } else if (this.page_mode === "xp" && this.xp_sub === "index" && sfx === "ls_6l") {
-          this.page_mode = "init_ref"; this.init_sub = "index";
+        } else if (this.page_mode === "xp") {
+          if (this.xp_sub === "index" && sfx === "ls_6l") { this.page_mode = "init_ref"; this.init_sub = "index"; this.init_idx_page = 1; }
+          else if (this.xp_sub === "prog" && sfx === "ls_6l") { this.page_mode = "nav"; this.nav_page = 1; }
+          else if (this.xp_sub === "dir_intc" && sfx === "ls_6l") this.page_mode = "corr";
+          else if (this.xp_sub === "fix" && sfx === "ls_6l") this.page_mode = "syst";
+          else if (this.xp_sub === "hold" && sfx === "ls_6l") { this.page_mode = "hold"; this.hold_sub = (SIM.hold.pending || SIM.hold.active) ? "params" : "pick"; }
+          else if (this.xp_sub === "legs" && sfx === "ls_6r") { this.page_mode = "nav"; this.nav_page = 1; }
+          else if (this.xp_sub === "fpln" && sfx === "ls_6r") this.xp_sub = "legs";
+          else if (this.xp_sub === "fpln" && sfx === "ls_6l") { this.page_mode = "init_ref"; this.init_sub = "index"; this.init_idx_page = 1; }
         }
       };
 
@@ -2030,7 +2489,7 @@
             var r = findNavaidExact(q, ["FIX","VOR","NDB","APT"]);
             if (r.nav) {
               var brg = gcDistBrg(SIM.lat, SIM.lon, r.nav.lat, r.nav.lon)[1];
-              stageFix({ fix: r.nav.id, lat: r.nav.lat, lon: r.nav.lon, inbd_deg: normDeg(brg - SIM.mag_var) }, false);
+              stageFix({ fix: r.nav.id, lat: r.nav.lat, lon: r.nav.lon, inbd_deg: normDeg(brg + SIM.mag_var) }, false);
             } else if (r.nearId) this.pushMsg("NO EXACT (NEAR:" + r.nearId + ")");
             else this.pushMsg("FIX NOT FOUND: " + q);
             return;
@@ -2060,7 +2519,7 @@
           var p5 = ensureP(), v5 = Number(sp);
           if (p5 && v5 >= 1.5 && v5 <= 25.0) { p5.leg_dist_nm = v5; this.scratch = ""; }
           else this.pushMsg("LEG DIST 1.5..25.0 NM");
-        } else if (sfx === "ls_5r") { this.page_mode = "xp"; }
+        } else if (sfx === "ls_5r") { this.page_mode = "xp"; this.xp_sub = "hold"; }
         else if (sfx === "ls_6l") { this.hold_sub = "pick"; this.hold_page = 1; this.scratch = ""; }
         else if (sfx === "ls_6r") {
           if (st.pending) { st.pending = null; if (!st.active) this.hold_sub = "pick"; this.pushMsg("MOD HOLD CANCELLED", false); }
@@ -2074,47 +2533,121 @@
       CduUnit.prototype.handleInitRefLsk = function (sfx, sp, metric) {
         var sub = this.init_sub, st = SIM.init;
         if (sub === "index") {
-          if (sfx === "ls_1l") this.init_sub = "ident";
-          else if (sfx === "ls_1r") this.init_sub = "mfd";
-          else if (sfx === "ls_2l") this.init_sub = "pos";
-          else if (sfx === "ls_2r") this.init_sub = "setup";
-          else if (sfx === "ls_3l") this.init_sub = "perf";
-          else if (sfx === "ls_3r") { this.page_mode = "nav"; this.nav_page = 1; }
-          else if (sfx === "ls_4l") this.init_sub = "takeoff";
-          else if (sfx === "ls_4r") this.page_mode = "syst";
-          else if (sfx === "ls_5l") this.init_sub = "approach";
-          else if (sfx === "ls_5r") this.page_mode = "menu";
-          else if (sfx === "ls_6l") this.page_mode = "xp";
-          else if (sfx === "ls_6r") { this.page_mode = "xp"; this.xp_sub = "index"; }
+          if (this.init_idx_page === 2) {
+            if (sfx === "ls_1l") this.init_sub = "perf";
+            else if (sfx === "ls_1r") { this.page_mode = "ins_nav"; this.ins_page = 1; }
+            else if (sfx === "ls_2l") this.init_sub = "takeoff";
+            else if (sfx === "ls_2r") { this.page_mode = "nav_vim"; this.nav_vim_page = 1; }
+            else if (sfx === "ls_3l") this.init_sub = "approach";
+            else if (sfx === "ls_3r") this.page_mode = "syst";
+            else if (sfx === "ls_4l") this.page_mode = "menu";
+            else if (sfx === "ls_4r") this.page_mode = "corr";
+            else if (sfx === "ls_5l") this.page_mode = "xp";
+            else if (sfx === "ls_5r") { this.page_mode = "xp"; this.xp_sub = "index"; }
+            else if (sfx === "ls_6l") this.init_idx_page = 1;
+            else if (sfx === "ls_6r") { this.page_mode = "xp"; this.xp_sub = "fpln"; }
+          } else {
+            if (sfx === "ls_1l") this.init_sub = "ident";
+            else if (sfx === "ls_1r") this.init_sub = "nav_data";
+            else if (sfx === "ls_2l") this.init_sub = "pos";
+            else if (sfx === "ls_2r") this.init_sub = "user_data";
+            else if (sfx === "ls_3r") this.init_sub = "mfd";
+            else if (sfx === "ls_6l") this.init_sub = "setup";
+          }
         } else if (sub === "ident") {
           if (sfx === "ls_4r") this.toggleUnits();
-          else if (sfx === "ls_6l") this.init_sub = "index";
+          else if (sfx === "ls_6l") { this.init_sub = "index"; this.init_idx_page = 1; }
           else if (sfx === "ls_6r") this.init_sub = "pos";
         } else if (sub === "pos") {
-          if (sfx === "ls_1l") {
-            var r = findAirport(sp);
-            if (r.apt) { st.ref_icao = r.apt.icao; st.ref_lat = r.apt.lat; st.ref_lon = r.apt.lon; this.scratch = ""; this.pushMsg((sp ? "REF" : "NRST") + " APT: " + r.apt.icao, false); }
-            else if (r.nearId) this.pushMsg("NO EXACT (NEAR:" + r.nearId + ")");
-            else this.pushMsg("APT NOT FOUND: " + (sp || "NRST"));
-          } else if (sfx === "ls_1r") { st.gate = sp ? sp.slice(0, 5) : ""; this.scratch = ""; }
-          else if (sfx === "ls_2l" || sfx === "ls_2r") {
-            if (st.ref_lat !== null) { this.scratch = fmtLatLon(st.ref_lat, st.ref_lon); this.pushMsg("REF POS -> SCRATCHPAD", false); }
-            else { var rn = findAirport(""); if (rn.apt) { st.ref_icao = rn.apt.icao; st.ref_lat = rn.apt.lat; st.ref_lon = rn.apt.lon; this.pushMsg("NRST APT: " + rn.apt.icao, false); } }
-          } else if (sfx === "ls_3l" || sfx === "ls_3r") { this.scratch = fmtLatLon(SIM.lat, SIM.lon); this.pushMsg("GPS POS -> SCRATCHPAD", false); }
-          else if (sfx === "ls_4l" || sfx === "ls_4r") {
-            if (!sp) this.bindInsPos(SIM.lat, SIM.lon);
-            else {
+          if (sfx === "ls_1l" || sfx === "ls_1r") {
+            if (!sp) {
+              var fLat = (st.ins_pos_set && st.ins_pos_lat !== null) ? st.ins_pos_lat : SIM.lat;
+              var fLon = (st.ins_pos_set && st.ins_pos_lon !== null) ? st.ins_pos_lon : SIM.lon;
+              this.scratch = fmtLatLonSp(fLat, fLon);
+              this.pushMsg("FMU POS -> SCRATCHPAD", false);
+            } else {
               var ll = parseLatLon(sp);
               if (ll) { this.scratch = ""; this.bindInsPos(ll[0], ll[1]); }
-              else {
-                var ra = findAirport(sp);
-                if (ra.apt) { st.ref_icao = ra.apt.icao; st.ref_lat = ra.apt.lat; st.ref_lon = ra.apt.lon; this.scratch = ""; this.bindInsPos(ra.apt.lat, ra.apt.lon); }
-                else this.pushMsg("FMT: N5020.7E03053.7");
-              }
+              else this.pushMsg("FMT: N5020.70E03053.68");
             }
-          } else if (sfx === "ls_5r") this.pushMsg("INS MENU TOGGLED", false);
-          else if (sfx === "ls_6l") this.init_sub = "index";
-          else if (sfx === "ls_6r") this.init_sub = "perf";
+          } else if (sfx === "ls_2l" || sfx === "ls_2r") {
+            if (!sp && st.ref_lat !== null) {
+              this.scratch = fmtLatLonSp(st.ref_lat, st.ref_lon);
+              this.pushMsg("REF APT POS -> SP", false);
+            } else {
+              var r = findAirport(sp);
+              if (r.apt) {
+                st.ref_icao = r.apt.icao; st.ref_lat = r.apt.lat; st.ref_lon = r.apt.lon;
+                st.ref_elev_m = r.apt.elev_m; st.ref_name = r.apt.name;
+                this.scratch = "";
+                this.pushMsg((sp ? "REF APT: " : "NRST APT: ") + r.apt.icao, false);
+              } else if (r.nearId) this.pushMsg("NO EXACT (NEAR:" + r.nearId + ")");
+              else this.pushMsg("APT NOT FOUND: " + (sp || "NRST"));
+            }
+          } else if (sfx === "ls_3r") {
+            if (!sp) { st.ref_elev_m = null; this.pushMsg("ELEVATION AUTO", false); }
+            else {
+              var ev = Number(sp);
+              if (isFinite(ev) && ev >= -1000 && ev <= 18000) {
+                st.ref_elev_m = metric ? ev : (ev * 0.3048);
+                this.scratch = ""; this.pushMsg("REF ELEVATION SET", false);
+              } else this.pushMsg(metric ? "ELEV RANGE -300..5500M" : "ELEV RANGE -1000..18000FT");
+            }
+          } else if (sfx === "ls_5r") {
+            this.ins_fix_drift = 0;
+            this.bindInsPos(SIM.lat, SIM.lon);
+          } else if (sfx === "ls_6l") { this.init_sub = "index"; this.init_idx_page = 1; }
+          else if (sfx === "ls_6r") { this.page_mode = "xp"; this.xp_sub = "fpln"; }
+        } else if (sub === "nav_data") {
+          if (sfx === "ls_1l") {
+            if (!sp) this.pushMsg("ENTER WPT / APT / VOR");
+            else {
+              var rn = findNavaidExact(sp, ["APT","VOR","NDB","FIX"]);
+              if (rn.nav) {
+                var fStr = "";
+                if (rn.nav.type === "VOR" && rn.nav.freq >= 10800) fStr = (rn.nav.freq / 100).toFixed(2) + "MHZ";
+                else if (rn.nav.type === "NDB" && rn.nav.freq >= 100) fStr = rn.nav.freq + "KHZ";
+                this.nav_data_item = {
+                  id: rn.nav.id, lat: rn.nav.lat, lon: rn.nav.lon, elev_m: rn.nav.elev_m || 0,
+                  name: rn.nav.name, type_lbl: rn.nav.type, freq_s: fStr
+                };
+                this.scratch = ""; this.pushMsg("FOUND " + rn.nav.id + " (" + rn.nav.type + ")", false);
+              } else if (rn.nearId) this.pushMsg("NO EXACT (NEAR:" + rn.nearId + ")");
+              else this.pushMsg("NOT IN DATABASE: " + sp);
+            }
+          } else if ((sfx === "ls_2l" || sfx === "ls_2r") && this.nav_data_item) {
+            this.scratch = fmtLatLonSp(this.nav_data_item.lat, this.nav_data_item.lon);
+            this.pushMsg("POS -> SCRATCHPAD", false);
+          } else if (sfx === "ls_6l") { this.init_sub = "index"; this.init_idx_page = 1; }
+          else if (sfx === "ls_6r") { this.page_mode = "xp"; this.xp_sub = "index"; }
+        } else if (sub === "user_data") {
+          var sm = sfx.match(/^ls_([1-4])[lr]$/);
+          if (sm) {
+            var sl = +sm[1] - 1;
+            if (!sp) {
+              if (st.user_wpts[sl]) {
+                this.scratch = fmtLatLonSp(st.user_wpts[sl].lat, st.user_wpts[sl].lon);
+                this.pushMsg(st.user_wpts[sl].id + " POS -> SP", false);
+              }
+            } else if (sp === "DEL" || sp === "CLR") {
+              st.user_wpts[sl] = null; this.scratch = ""; this.pushMsg("USER WPT " + (sl + 1) + " DELETED", false);
+            } else {
+              var um = sp.match(/^([A-Z0-9]+)\/(.*)$/);
+              var llU = parseLatLon(um ? um[2] : sp);
+              if (llU) {
+                var uid = (um && um[1]) ? um[1].slice(0, 5) : ("UW0" + (sl + 1));
+                st.user_wpts[sl] = { id: uid, lat: llU[0], lon: llU[1] };
+                this.scratch = ""; this.pushMsg("SAVED " + uid, false);
+              } else this.pushMsg("FMT: WPT1/N5025.10E03053.68");
+            }
+          } else if (sfx === "ls_5r") {
+            var tgt = 3;
+            for (var ui = 0; ui < 4; ui++) { if (!st.user_wpts[ui]) { tgt = ui; break; } }
+            var pid = (sp && sp.length <= 5) ? sp : ("PPOS" + (tgt + 1));
+            st.user_wpts[tgt] = { id: pid, lat: SIM.lat, lon: SIM.lon };
+            this.scratch = ""; this.pushMsg("SAVED " + pid + " (PPOS)", false);
+          } else if (sfx === "ls_6l") { this.init_sub = "index"; this.init_idx_page = 1; }
+          else if (sfx === "ls_6r") this.init_sub = "pos";
         } else if (sub === "perf") {
           var wt = getWeights();
           var parseT = function (s) { var v = Number(s); if (!v || v <= 0) return null; if (v > 5000) v /= 1000; return metric ? v : v / 2.20462262; };
@@ -2141,7 +2674,7 @@
             if (!sp) { st.cg_manual_mac = null; this.pushMsg("CG SET TO 28.5% EST", false); }
             else { var cg = Number(sp); if (cg >= 18 && cg <= 42) { st.cg_manual_mac = cg; this.scratch = ""; this.pushMsg("CG " + cg.toFixed(1) + "% MAC SET", false); } else this.pushMsg("CG RANGE: 18..42 %MAC"); }
           } else if (sfx === "ls_5r") { st.zfw_manual_t = null; st.cg_manual_mac = null; this.pushMsg("WEIGHTS SYNCED XP12", false); }
-          else if (sfx === "ls_6l") this.init_sub = "index";
+          else if (sfx === "ls_6l") { this.init_sub = "index"; this.init_idx_page = 2; }
           else if (sfx === "ls_6r") this.init_sub = "takeoff";
         } else if (sub === "takeoff") {
           if (sfx === "ls_1l") {
@@ -2177,31 +2710,47 @@
               else this.pushMsg(metric ? "SPD: 150..360 KMH" : "SPD: 85..195 KT");
             }
           } else if (sfx === "ls_5r") { st.v1_ovr_kmh = st.vr_ovr_kmh = st.v2_ovr_kmh = null; st.v1_set = st.vr_set = st.v2_set = true; this.pushMsg("V1 / VR / V2 CONFIRMED", false); }
-          else if (sfx === "ls_6l") this.init_sub = "index";
+          else if (sfx === "ls_6l") { this.init_sub = "index"; this.init_idx_page = 2; }
           else if (sfx === "ls_6r") this.init_sub = "approach";
         } else if (sub === "approach") {
-          if (sfx === "ls_1r") { st.app_flaps = 43; st.vref_ovr_kmh = null; this.pushMsg("APP FLAPS 43° SELECTED", false); }
-          else if (sfx === "ls_2r") { st.app_flaps = 30; st.vref_ovr_kmh = null; this.pushMsg("APP FLAPS 30° SELECTED", false); }
-          else if (sfx === "ls_3r") { st.app_flaps = 20; st.vref_ovr_kmh = null; this.pushMsg("APP FLAPS 20° SELECTED", false); }
+          if (sfx === "ls_1r") { st.app_flaps = 43; st.vref_ovr_kmh = null; st.vref_set = true; this.pushMsg("APP FLAPS 43° SELECTED", false); }
+          else if (sfx === "ls_2r") { st.app_flaps = 30; st.vref_ovr_kmh = null; st.vref_set = true; this.pushMsg("APP FLAPS 30° SELECTED", false); }
+          else if (sfx === "ls_3r") { st.app_flaps = 20; st.vref_ovr_kmh = null; st.vref_set = true; this.pushMsg("APP FLAPS 20° SELECTED", false); }
           else if (sfx === "ls_4l") {
             var cyc = { 10: 15, 15: 20, 20: 5, 5: 0, 0: 10 };
             if (!sp) { st.app_wind_add_kmh = cyc[st.app_wind_add_kmh] !== undefined ? cyc[st.app_wind_add_kmh] : 10; this.pushMsg("WIND ADD +" + kmhToDisp(st.app_wind_add_kmh, metric) + (metric ? " KMH" : " KT"), false); }
-            else { var wkmh = metric ? +sp : +sp * 1.852; if (wkmh >= 0 && wkmh <= 40) { st.app_wind_add_kmh = Math.round(wkmh); this.scratch = ""; this.pushMsg("WIND CORR SET", false); } }
-          } else if (sfx === "ls_6l") this.init_sub = "index";
-          else if (sfx === "ls_6r") { this.page_mode = "nav"; this.nav_page = 1; }
+            else { var wkmh = metric ? +sp : +sp * 1.852; if (wkmh >= 0 && wkmh <= 40) { st.app_wind_add_kmh = Math.round(wkmh); this.scratch = ""; this.pushMsg("WIND CORR SET", false); } else this.pushMsg(metric ? "WIND ADD: 0..40 KMH" : "WIND ADD: 0..21 KT"); }
+          } else if (sfx === "ls_4r") {
+            if (!sp) { st.vref_ovr_kmh = null; st.vref_set = true; this.pushMsg("VREF CONFIRMED", false); }
+            else {
+              var fv = sp.match(/^(\d+)\s*\/\s*(\d+)$/);
+              if (fv) {
+                var ff = +fv[1], vv = metric ? +fv[2] : +fv[2] * 1.852;
+                if ((ff === 43 || ff === 30 || ff === 20) && vv >= 160 && vv <= 340) {
+                  st.app_flaps = ff; st.vref_ovr_kmh = Math.round(vv); st.vref_set = true; this.scratch = ""; this.pushMsg("MANUAL FLAP/VREF SET", false);
+                } else this.pushMsg("FMT: 43/230 OR 30/245");
+              } else {
+                var vv2 = metric ? Number(sp) : Number(sp) * 1.852;
+                if (vv2 >= 160 && vv2 <= 340) { st.vref_ovr_kmh = Math.round(vv2); st.vref_set = true; this.scratch = ""; this.pushMsg("MANUAL VREF SET", false); }
+                else this.pushMsg("FMT: 43/230 OR VREF");
+              }
+            }
+          } else if (sfx === "ls_6l") { this.init_sub = "index"; this.init_idx_page = 2; }
+          else if (sfx === "ls_6r") { this.page_mode = "nav_vim"; this.nav_vim_page = 1; }
         } else if (sub === "mfd") {
           var m = SIM.mfd;
           if (sfx === "ls_1l") { m.wxr ^= 1; this.pushMsg("MFD WXR " + (m.wxr ? "ON" : "OFF"), false); }
           else if (sfx === "ls_2l") { m.taws ^= 1; if (!m.taws) m.vsd = 0; this.pushMsg("MFD TAWS " + (m.taws ? "ON" : "OFF"), false); }
           else if (sfx === "ls_3l") { m.trfc ^= 1; this.pushMsg("MFD TRFC " + (m.trfc ? "ON" : "OFF"), false); }
           else if (sfx === "ls_4l") { m.map ^= 1; this.pushMsg("MFD MAP " + (m.map ? "ON" : "OFF"), false); }
-          else if (sfx === "ls_5l") { m.vsd ^= 1; if (m.vsd) m.taws = 1; this.pushMsg("MFD VSD " + (m.vsd ? "ON" : "OFF"), false); }
+          else if (sfx === "ls_5l") { m.vsd ^= 1; if (m.vsd) { m.taws = 1; if (m.fmt === 2) m.fmt = 0; } this.pushMsg("MFD VSD " + (m.vsd ? "ON" : "OFF"), false); }
           else if (sfx === "ls_1r") { m.fmt = ({ 0: 3, 3: 1, 1: 2, 2: 0 })[m.fmt]; this.pushMsg("MFD FORMAT: " + ["ARC","FULL","PLN","ARC+"][m.fmt], false); }
           else if (sfx === "ls_2r") { m.rng_idx = (m.rng_idx % 6) + 1; this.pushMsg("MFD RNG CHANGED", false); }
           else if (sfx === "ls_3r") { m.cdu ^= 1; this.pushMsg("MFD CDU LZP " + (m.cdu ? "ON" : "OFF"), false); }
           else if (sfx === "ls_4r") { m.mode = ({ 4: 5, 5: 3, 3: 6, 6: 1, 1: 0, 0: 4 })[m.mode] || 4; this.pushMsg("RADAR MODE: " + ["OFF","STBY","TEST","MAP","WX","TERR","TRFC"][m.mode], false); }
           else if (sfx === "ls_5r") { m.power ^= 1; this.pushMsg("MFD KINO PWR " + (m.power ? "ON" : "OFF"), false); }
-          else if (sfx === "ls_6l") this.init_sub = "index";
+          else if (sfx === "ls_6l") { this.init_sub = "index"; this.init_idx_page = 1; }
+          else if (sfx === "ls_6r") this.pushMsg("MFD 2D SVG ACTIVE", false);
         } else if (sub === "setup") {
           if (sfx === "ls_1l") this.toggleUnits();
           else if (sfx === "ls_1r") this.toggleMaster();
@@ -2230,12 +2779,12 @@
           } else if (sfx === "ls_4r") this.crossfill(this.idx, this.idx === 1 ? 2 : 1);
           else if (sfx === "ls_5l") { SIM.ins_auto_data ^= 1; this.pushMsg("INS AUTO-DATA " + (SIM.ins_auto_data ? "ON" : "OFF"), false); }
           else if (sfx === "ls_5r") this.page_mode = "syst";
-          else if (sfx === "ls_6l") this.init_sub = "index";
+          else if (sfx === "ls_6l") { this.init_sub = "index"; this.init_idx_page = 1; }
           else if (sfx === "ls_6r") this.page_mode = "menu";
         }
       };
 
-      // Побудова DOM пульта (прямі посилання, нуль крихких getElementById!)
+      // Побудова DOM пульта (прямі посилання, нуль Canvas!)
       CduUnit.prototype.buildDom = function () {
         var self = this, idx = this.idx;
         this.slot.innerHTML = "";
@@ -2257,7 +2806,7 @@
 
         var btnIns = document.createElement("button"); btnIns.type = "button"; btnIns.className = "hdr-btn ins-b";
         btnIns.textContent = "INS";
-        btnIns.addEventListener("click", function () { self.page_mode = "init_ref"; self.init_sub = "pos"; renderAll(); });
+        btnIns.addEventListener("click", function () { self.page_mode = "ins_nav"; self.ins_page = 1; renderAll(); });
 
         var brtLbl = document.createElement("span"); brtLbl.className = "hdr-brt"; brtLbl.textContent = "92%";
         hbtns.appendChild(btnSync); hbtns.appendChild(btnXf); hbtns.appendChild(btnIns); hbtns.appendChild(brtLbl);
@@ -2283,6 +2832,13 @@
           inner.appendChild(rowEl); cells.push(rc);
         }
         grid.appendChild(inner);
+
+        // Векторний SVG-шар зелених розділових ліній А821М (NAV 1/3..3/3)
+        var linesSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        linesSvg.setAttribute("class", "crt-lines");
+        linesSvg.setAttribute("viewBox", "0 0 240 140");
+        linesSvg.setAttribute("preserveAspectRatio", "none");
+        grid.appendChild(linesSvg);
 
         for (var l = 1; l <= 6; l++) {
           (function (rn) {
@@ -2372,10 +2928,24 @@
         win.appendChild(face);
         this.slot.appendChild(win);
 
-        this.ui = { cells: cells, title: title, btnSync: btnSync, brtLbl: brtLbl, execLed: execLed, ledMsg: ledMsg, ledSideExec: ledSideExec };
+        this.ui = { cells: cells, linesSvg: linesSvg, title: title, btnSync: btnSync, brtLbl: brtLbl, execLed: execLed, ledMsg: ledMsg, ledSideExec: ledSideExec };
       };
 
       CduUnit.prototype.render = function () {
+        var busOk = SIM.bus_v > 18.0;
+        if (!busOk) {
+          if (this.was_powered) {
+            this.was_powered = false;
+            this.page_mode = "init_ref";
+            this.init_sub = "ident";
+            this.init_idx_page = 1;
+            this.scratch = "";
+            this.status_msg = "";
+          }
+        } else if (!this.was_powered) {
+          this.was_powered = true;
+        }
+
         var g = this.buildGrid(), cells = this.ui.cells;
         for (var r = 0; r < ROWS; r++) {
           for (var c = 1; c <= COLS; c++) {
@@ -2400,7 +2970,25 @@
             else el.textContent = d.ch;
           }
         }
-        var busOk = SIM.bus_v > 18.0;
+
+        // Зелені розділові лінії А821М (SVG overlay)
+        var lineParts = [];
+        if (busOk && g.hlines && g.hlines.length) {
+          for (var hi = 0; hi < g.hlines.length; hi++) {
+            var hl = g.hlines[hi];
+            var yLn = (hl.after_row + 1) * 10;
+            lineParts.push('<line x1="1" y1="' + yLn + '" x2="239" y2="' + yLn + '" stroke="' + palCss(hl.col, this.brt) + '" stroke-width="1.2" vector-effect="non-scaling-stroke"/>');
+          }
+        }
+        if (busOk && g.vlines && g.vlines.length) {
+          for (var vi = 0; vi < g.vlines.length; vi++) {
+            var vl = g.vlines[vi];
+            var xLn = vl.after_col * 10, y1 = vl.r1 * 10, y2 = (vl.r2 + 1) * 10;
+            lineParts.push('<line x1="' + xLn + '" y1="' + y1 + '" x2="' + xLn + '" y2="' + y2 + '" stroke="' + palCss(vl.col, this.brt) + '" stroke-width="1.2" vector-effect="non-scaling-stroke"/>');
+          }
+        }
+        this.ui.linesSvg.innerHTML = lineParts.join("");
+
         var execOn = busOk && !!SIM.hold.pending;
         var syncOn = SIM.sync_1_2 === 1;
         this.ui.title.classList.toggle("dim", activeCduIdx !== this.idx);
@@ -2447,7 +3035,7 @@
 
         function proj(lat, lon) {
           var gb = gcDistBrg(SIM.lat, SIM.lon, lat, lon);
-          var rel = (gb[1] - SIM.mag_var - upDeg) * Math.PI / 180;
+          var rel = (gb[1] + SIM.mag_var - upDeg) * Math.PI / 180;
           return [cx + Math.sin(rel) * gb[0] * pxPerNm, cy - Math.cos(rel) * gb[0] * pxPerNm];
         }
 
@@ -2497,9 +3085,11 @@
           var rot = (hObj.inbd_deg - upDeg);
           var hCol = isMod ? "#f5e62e" : "#f547eb";
           var dash = isMod ? ' stroke-dasharray="5 3"' : "";
-          var dx = hObj.turn_dir === -1 ? -14 : 14;
+          var rPx = Math.max(10, Math.min(36, (hObj.r_turn_nm || 1.5) * pxPerNm));
+          var lPx = Math.max(18, Math.min(90, (hObj.leg_nm || 4.0) * pxPerNm));
+          var wOval = rPx * 2, hOval = lPx + rPx * 2;
           out.push('<g transform="translate(' + hp[0].toFixed(1) + ',' + hp[1].toFixed(1) + ') rotate(' + rot.toFixed(1) + ')">');
-          out.push('<rect x="' + (dx > 0 ? 0 : -28) + '" y="0" width="28" height="44" rx="14" ry="14" fill="none" stroke="' + hCol + '" stroke-width="1.8"' + dash + '/>');
+          out.push('<rect x="' + (hObj.turn_dir === -1 ? -wOval : 0).toFixed(1) + '" y="' + (-rPx).toFixed(1) + '" width="' + wOval.toFixed(1) + '" height="' + hOval.toFixed(1) + '" rx="' + rPx.toFixed(1) + '" ry="' + rPx.toFixed(1) + '" fill="none" stroke="' + hCol + '" stroke-width="1.8"' + dash + '/>');
           out.push('</g>');
         }
 
@@ -2508,7 +3098,6 @@
           out.push('<text x="253" y="203" fill="#29e0f5" font-family="monospace" font-size="9">+10</text>');
         }
 
-        // VSD вертикальний профіль знизу
         if (m.vsd) {
           out.push('<rect x="8" y="302" width="344" height="32" fill="#071018" stroke="#1e3c57" stroke-width="1"/>');
           out.push('<polyline points="8,334 65,328 125,318 190,324 260,314 352,326 352,334" fill="rgba(46,235,77,0.22)" stroke="#2eeb4d" stroke-width="1.2"/>');
@@ -2536,7 +3125,7 @@
       }
 
       // =======================================================================
-      // РУШІЙ ПОЛЬОТУ САУ-76 + ЖИВА ВИСТАВКА ІНС І-11-76
+      // РУШІЙ ПОЛЬОТУ САУ-76 (v5.9 HOLD фікс ENTRY_PAR_TURN) + ВИСТАВКА ІНС
       // =======================================================================
       function stepFlight(dt) {
         if (!SIM.flt_running || SIM.bus_v <= 18.0) return;
@@ -2550,13 +3139,34 @@
 
         var h = SIM.hold.active;
         if (SIM.sau_mode === "LNAV" && h) {
-          var dFix = gcDistBrg(SIM.lat, SIM.lon, h.lat, h.lon)[0];
-          var outbd = (h.inbd_deg + 180) % 360;
+          var gsMs = Math.max(30, SIM.gs_kt / 1.943844), tasMs = Math.max(30, SIM.tas_kt / 1.943844);
+          var vRef = Math.max(gsMs, tasMs);
+          var omega = Math.min(3.0 * Math.PI / 180, (9.80665 * Math.tan(20 * Math.PI / 180)) / vRef);
+          var rTurn = Math.max(0.85, Math.min(6.5, (vRef / 1852) / Math.max(0.01, omega)));
+          var legNm = h.leg_dist_nm > 0.1
+            ? Math.max(1.5, Math.min(25.0, h.leg_dist_nm))
+            : Math.max(2.5, Math.min(20.0, (h.leg_min || 1.0) * (Math.max(120, SIM.tas_kt) / 60)));
+          if (!h.r_turn_nm || h.state === 1 || h.phase === "INB_TRACK") {
+            h.r_turn_nm = rTurn; h.leg_nm = legNm;
+          } else {
+            rTurn = h.r_turn_nm; legNm = h.leg_nm || legNm;
+          }
+
+          var dlatNm = (SIM.lat - h.lat) * 60.0;
+          var dlonNm = (((SIM.lon - h.lon + 540) % 360) - 180) * 60.0 * Math.max(0.05, Math.cos(h.lat * Math.PI / 180));
+          var inbdT = (((h.inbd_deg - SIM.mag_var) % 360) + 360) % 360 * Math.PI / 180;
           var dir = h.turn_dir === -1 ? -1 : 1;
-          var targetSec = h.leg_dist_nm > 0.1 ? (h.leg_dist_nm / Math.max(100, SIM.gs_kt) * 3600) : (h.leg_min * 60);
+          var along = dlonNm * Math.sin(inbdT) + dlatNm * Math.cos(inbdT);
+          var cross = dlonNm * (dir * Math.cos(inbdT)) + dlatNm * (-dir * Math.sin(inbdT));
+          var dFix = Math.sqrt(along * along + cross * cross);
+          var outbd = (h.inbd_deg + 180) % 360;
+          var targetSec = h.leg_dist_nm > 0.1 ? (h.leg_dist_nm / Math.max(100, SIM.gs_kt) * 3600) : ((h.leg_min || 1.0) * 60);
+
           if (h.state === 1) {
-            if (dFix <= 1.5) {
-              h.outb_t = 0;
+            h.entry_type = calcHoldEntry(SIM.trk_mag, h.inbd_deg, dir);
+            var trigNm = Math.max(0.7, Math.min(1.8, SIM.gs_kt / 200));
+            if (dFix <= trigNm) {
+              h.outb_t = 0; h.abeam_ok = false;
               if (h.entry_type === "DIRECT") { h.state = 3; h.phase = "OUTB_TURN"; }
               else if (h.entry_type === "TEARDROP") { h.state = 2; h.phase = "ENTRY_TD"; }
               else { h.state = 2; h.phase = "ENTRY_PAR"; }
@@ -2565,34 +3175,44 @@
           } else if (h.phase === "ENTRY_TD") {
             targetTrk = (outbd - 30 * dir + 360) % 360;
             h.outb_t += simDt;
-            if (h.outb_t >= targetSec) {
+            if (h.outb_t >= targetSec || ((-along) >= legNm && h.outb_t >= 20)) {
               if (h.state !== 4) h.state = 3;
               h.phase = "INB_TURN";
             }
           } else if (h.phase === "ENTRY_PAR") {
             targetTrk = outbd;
             h.outb_t += simDt;
-            if (h.outb_t >= targetSec) h.phase = "ENTRY_PAR_TURN";
+            if (h.outb_t >= targetSec || ((-along) >= legNm && h.outb_t >= 20)) h.phase = "ENTRY_PAR_TURN";
           } else if (h.phase === "ENTRY_PAR_TURN") {
-            targetTrk = (h.inbd_deg + 35 * dir + 360) % 360;
-            if (Math.abs(((SIM.trk_mag - targetTrk + 540) % 360) - 180) < 15) {
+            // v5.9 аудит-фікс знаку: inbd_deg - 35 * dir
+            var intcHdg = (h.inbd_deg - 35 * dir + 360) % 360;
+            var resP = forcedTurnCmd(SIM.trk_mag, intcHdg, -dir);
+            targetTrk = resP[0];
+            if (resP[1] <= 25 || resP[1] >= 340 || (Math.abs(cross) < 0.5 && along < -0.5)) {
               if (h.state !== 4) h.state = 3;
               h.phase = "INB_TRACK";
             }
           } else if (h.phase === "OUTB_TURN") {
-            targetTrk = outbd;
-            if (Math.abs(((SIM.trk_mag - outbd + 540) % 360) - 180) < 12) { h.phase = "OUTB_LEG"; h.outb_t = 0; }
+            var resO = forcedTurnCmd(SIM.trk_mag, outbd, dir);
+            targetTrk = resO[0];
+            if (resO[1] <= 22 || resO[1] >= 345) { h.phase = "OUTB_LEG"; h.outb_t = 0; h.abeam_ok = along <= 0.15; }
           } else if (h.phase === "OUTB_LEG") {
-            targetTrk = outbd;
-            h.outb_t += simDt;
-            if (h.outb_t >= targetSec) h.phase = "INB_TURN";
+            var corrO = Math.max(-30, Math.min(30, (2 * rTurn - cross) * 20));
+            targetTrk = (outbd - dir * corrO + 360) % 360;
+            if (along <= 0.15) h.abeam_ok = true;
+            if (h.abeam_ok) h.outb_t += simDt;
+            var doneOutb = h.leg_dist_nm > 0.1
+              ? ((-along) >= h.leg_dist_nm || dFix >= h.leg_dist_nm + rTurn)
+              : (along <= -0.5 && ((-along) >= legNm || h.outb_t >= targetSec * 1.35));
+            if (doneOutb) h.phase = "INB_TURN";
           } else if (h.phase === "INB_TURN") {
-            targetTrk = h.inbd_deg;
-            if (Math.abs(((SIM.trk_mag - h.inbd_deg + 540) % 360) - 180) < 15) h.phase = "INB_TRACK";
+            var resI = forcedTurnCmd(SIM.trk_mag, h.inbd_deg, dir);
+            targetTrk = resI[0];
+            if (resI[1] <= 25 || resI[1] >= 340 || (resI[1] <= 60 && cross <= 0.45 * rTurn)) h.phase = "INB_TRACK";
           } else if (h.phase === "INB_TRACK") {
-            var brgToFix = gcDistBrg(SIM.lat, SIM.lon, h.lat, h.lon)[1] - SIM.mag_var;
-            targetTrk = (brgToFix + 360) % 360;
-            if (dFix <= 1.5) {
+            var corrI = Math.max(-45, Math.min(45, cross * 28));
+            targetTrk = (h.inbd_deg - dir * corrI + 360) % 360;
+            if (along >= -0.15 && dFix <= Math.max(1.5, rTurn * 1.15)) {
               if (h.state === 4) {
                 logLine("[FMS_HOLD] EXIT HOLD COMPLETE at " + h.fix);
                 SIM.hold.active = null;
@@ -2605,7 +3225,7 @@
         } else if (SIM.sau_mode === "LNAV" && destIdx >= 0 && wpts[destIdx]) {
           var toW = wpts[destIdx];
           var gb = gcDistBrg(SIM.lat, SIM.lon, toW.lat, toW.lon);
-          targetTrk = (gb[1] - SIM.mag_var + 360) % 360;
+          targetTrk = (gb[1] + SIM.mag_var + 360) % 360;
           if (gb[0] <= 1.8) {
             var keys = Object.keys(wpts).map(Number).filter(function (k) { return k > destIdx; }).sort(function (a, b) { return a - b; });
             if (keys.length) {
@@ -2627,10 +3247,15 @@
         var maxTurn = 3.0 * simDt;
         if (Math.abs(diff) <= maxTurn) SIM.trk_mag = targetTrk;
         else SIM.trk_mag = (SIM.trk_mag + (diff > 0 ? maxTurn : -maxTurn) + 360) % 360;
-        SIM.hdg_mag = SIM.trk_mag;
+        var wRel = (SIM.wind_dir - SIM.trk_mag) * Math.PI / 180;
+        var drift = Math.atan2(SIM.wind_spd * Math.sin(wRel), Math.max(100, SIM.gs_kt)) * 180 / Math.PI;
+        SIM.hdg_mag = (SIM.trk_mag + drift + 360) % 360;
+        SIM.hdg_mag_2 = (SIM.hdg_mag + 0.1) % 360;
+        SIM.diss_da = Math.round(-drift);
+        SIM.tas_kt = Math.max(120, SIM.gs_kt + SIM.wind_spd * Math.cos(wRel));
 
         var stepNm = (SIM.gs_kt / 3600) * simDt;
-        var np = movePt(SIM.lat, SIM.lon, (SIM.trk_mag + SIM.mag_var) % 360, stepNm);
+        var np = movePt(SIM.lat, SIM.lon, (SIM.trk_mag - SIM.mag_var + 360) % 360, stepNm);
         SIM.lat = np[0]; SIM.lon = np[1];
       }
 
@@ -2646,7 +3271,7 @@
         } else if (SIM.ins_state === 2) {
           var coordsOk = SIM.init.ins_pos_set || SIM.ins_kv === 1;
           if (!coordsOk && SIM.ins_pg <= 70.05) {
-            el.textContent = "Очікує φ0/λ0 у POS INIT (ліміт ПГ=70)";
+            el.textContent = "Очікує φ0/λ0 у POS INIT або INS/GNSS (ліміт ПГ=70)";
             el.style.color = "#fa9e1f";
           } else {
             el.textContent = coordsOk ? "Йде виставка (φ0/λ0 OK)..." : "Йде виставка до ПГ=70...";
@@ -2709,19 +3334,26 @@
         var pub = (SIM.master_cdu === 2 && SIM.cdu2_alive) ? cdu2 : cdu1;
         if ($("busPubLbl")) $("busPubLbl").textContent = "PUB: CDU" + pub.idx + " (FMC-" + SIM.master_cdu + ")";
         var rw = pub.readWpts(), toW = rw.destIdx >= 0 ? rw.wpts[rw.destIdx] : null;
-        var gb = toW ? gcDistBrg(SIM.lat, SIM.lon, toW.lat, toW.lon) : [0, SIM.trk_mag];
+        var fromW = (rw.destIdx > 0 && rw.wpts[rw.destIdx - 1]) ? rw.wpts[rw.destIdx - 1] : null;
+        var gb = toW ? gcDistBrg(SIM.lat, SIM.lon, toW.lat, toW.lon) : [0, SIM.trk_mag - SIM.mag_var];
+        var xtkKm = calcXtkNm(fromW, toW) * 1.852;
         var perf = pub.computeNavPerf(), wt = getWeights();
         var spd = calcTakeoffSpeeds(wt.gw_t, SIM.init.to_flaps, SIM.init.to_rwy_wet, SIM.oat_c, SIM.elev_m, wt.cg_mac);
         var app = calcApproachSpeeds(wt.gw_t), h = SIM.hold.active;
+        var v1Pub = SIM.init.v1_set ? (SIM.init.v1_ovr_kmh || spd[0]) : 0;
+        var vrPub = SIM.init.vr_set ? (SIM.init.vr_ovr_kmh || spd[1]) : 0;
+        var v2Pub = SIM.init.v2_set ? (SIM.init.v2_ovr_kmh || spd[2]) : 0;
+        var vrefPub = SIM.init.vref_set ? (SIM.init.vref_ovr_kmh || app[SIM.init.app_flaps]) : 0;
         var rows = [
           ["active_wpt", toW ? toW.id : '""', toW ? "" : "warn"],
-          ["dtk_deg / dist_km", pad3(gb[1] - SIM.mag_var) + "° / " + (gb[0] * 1.852).toFixed(1) + " km", ""],
+          ["dtk_deg / dist_km", pad3(gb[1] + SIM.mag_var) + "° / " + (gb[0] * 1.852).toFixed(1) + " km", ""],
+          ["xtk_km (ЛБУ)", (xtkKm >= 0 ? "+" : "") + xtkKm.toFixed(2) + " km", Math.abs(xtkKm) > 1.5 ? "warn" : ""],
           ["corr_mode / eff", SIM.cfg.corr_mode_idx + " (" + perf.eff + ")", perf.eff === "DR/NO" ? "err" : ""],
           ["anp_km / rnp_km", (perf.anp * 1.852).toFixed(2) + " / " + (perf.rnp * 1.852).toFixed(2) + " km", perf.anp > perf.rnp ? "warn" : ""],
           ["arinc_ok / cdu2_alive", (perf.bus_ok ? 1 : 0) + " / " + SIM.cdu2_alive, perf.bus_ok ? "" : "err"],
           ["hold_state / fix", h ? (h.state + " (" + h.phase + ") " + h.fix) : "0 (OFF)", h ? "" : "warn"],
-          ["v1 / vr / v2 (kmh)", (SIM.init.v1_ovr_kmh || spd[0]) + " / " + (SIM.init.vr_ovr_kmh || spd[1]) + " / " + (SIM.init.v2_ovr_kmh || spd[2]), ""],
-          ["vref_kmh / crz_alt_m", (SIM.init.vref_ovr_kmh || app[SIM.init.app_flaps]) + " / " + Math.round(SIM.init.crz_alt_ft * 0.3048) + " m", ""]
+          ["v1/vr/v2 (valid)", v1Pub + "/" + vrPub + "/" + v2Pub + " (" + (SIM.init.v1_set ? 1 : 0) + (SIM.init.vr_set ? 1 : 0) + (SIM.init.v2_set ? 1 : 0) + ")", (SIM.init.v1_set && SIM.init.vr_set && SIM.init.v2_set) ? "" : "warn"],
+          ["vref_kmh / crz_alt_m", vrefPub + " (" + (SIM.init.vref_set ? "OK" : "0") + ") / " + Math.round(SIM.init.crz_alt_ft * 0.3048) + " m", ""]
         ];
         tbl.innerHTML = rows.map(function (r) {
           return "<tr><td>cust/il76/fms/" + r[0] + '</td><td class="' + r[2] + '">' + r[1] + "</td></tr>";
@@ -2748,24 +3380,27 @@
         if ($("fltStateLbl")) $("fltStateLbl").textContent = (SIM.flt_running ? "FLY " : "PAUSED ") + SIM.flt_speed + "×";
       }
 
-      // Швидкий перехід по 17 сторінках
+      // Швидкий перехід по всіх 24 сторінках v5.9
       var qGrid = $("quickJumpGrid");
       if (qGrid) {
         [
-          ["XP LEGS","xp","legs"],["XP RTE","xp","fpln"],["INIT INDEX","init_ref","index"],
-          ["IDENT v5.7","init_ref","ident"],["POS INIT","init_ref","pos"],["PERF INIT","init_ref","perf"],
-          ["TAKEOFF","init_ref","takeoff"],["APPROACH","init_ref","approach"],["MFD MENU","init_ref","mfd"],
-          ["SET UP FMU","init_ref","setup"],["FMU MENU","menu",null],["NAV 1/2","nav",1],
-          ["NAV 2/2 DME","nav",2],["FLIGHT DATA","data",null],["HOLD A821M","hold",null],
-          ["ACT CORR","corr",null],["SYST BITE","syst",null],["MESSAGES","msg",null]
+          ["IDENT v5.9","init_ref","ident",1],["INDEX 1/2","init_ref","index",1],["INDEX 2/2","init_ref","index",2],
+          ["POS INIT","init_ref","pos",1],["NAV DATA","init_ref","nav_data",1],["USER DATA","init_ref","user_data",1],
+          ["PERF INIT","init_ref","perf",1],["TAKEOFF","init_ref","takeoff",1],["APPROACH","init_ref","approach",1],
+          ["MFD MENU","init_ref","mfd",1],["SET UP FMU","init_ref","setup",1],["FMU MENU","menu",null,1],
+          ["NAV 1/3","nav",1,1],["NAV 2/3","nav",2,1],["NAV 3/3","nav",3,1],
+          ["INS/GNSS 1/3","ins_nav",1,1],["INS/GNSS 2/3","ins_nav",2,1],["INS/GNSS 3/3","ins_nav",3,1],
+          ["NAV VIM 1/2","nav_vim",1,1],["NAV VIM 2/2","nav_vim",2,1],["HOLD A821M","hold",null,1],
+          ["ACT CORR","corr",null,1],["SYST BITE","syst",null,1],["MESSAGES","msg",null,1]
         ].forEach(function (qp) {
           var b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = qp[0];
           b.addEventListener("click", function () {
             var c = getActiveCdu();
             c.page_mode = qp[1];
-            if (qp[1] === "init_ref") c.init_sub = qp[2];
+            if (qp[1] === "init_ref") { c.init_sub = qp[2]; if (qp[2] === "index") c.init_idx_page = qp[3]; }
             if (qp[1] === "nav") c.nav_page = qp[2];
-            if (qp[1] === "xp") c.xp_sub = qp[2];
+            if (qp[1] === "ins_nav") c.ins_page = qp[2];
+            if (qp[1] === "nav_vim") c.nav_vim_page = qp[2];
             if (qp[1] === "hold") c.hold_sub = (SIM.hold.pending || SIM.hold.active) ? "params" : "pick";
             renderAll();
           });
@@ -2810,14 +3445,15 @@
         var pt = movePt(49.9800, 29.7500, 65, 15.3);
         SIM.lat = pt[0]; SIM.lon = pt[1]; SIM.fms1_dest = 2; SIM.trk_mag = 238; SIM.flt_running = true;
         $("btnFltPlay").textContent = "⏸ PAUSE";
+        getActiveCdu().page_mode = "nav"; getActiveCdu().nav_page = 1;
         logLine("[SCENARIO] Aircraft placed 2.1 min before PIKOT (15.3 NM)");
         renderAll();
       });
       $("btnScenHold").addEventListener("click", function () {
         SIM.hold.pending = null;
-        SIM.hold.active = { fix: "PIKOT", lat: 49.9800, lon: 29.7500, inbd_deg: 270, turn_dir: 1, leg_min: 1.0, leg_dist_nm: 0, state: 4, phase: "ENTRY_TD", entry_type: "TEARDROP", outb_t: 0, leg_nm: 4.0, r_turn_nm: 1.5 };
+        SIM.hold.active = { fix: "PIKOT", lat: 49.9800, lon: 29.7500, inbd_deg: 270, turn_dir: 1, leg_min: 1.0, leg_dist_nm: 0, state: 4, phase: "ENTRY_TD", entry_type: "TEARDROP", outb_t: 0, leg_nm: 4.0, r_turn_nm: 1.5, abeam_ok: false };
         getActiveCdu().page_mode = "hold"; getActiveCdu().hold_sub = "params";
-        logLine("[FMS_HOLD] Test: EXIT HOLD (state=4) armed during ENTRY_TD — v5.7 preserves state=4!");
+        logLine("[FMS_HOLD] Test: EXIT HOLD (state=4) armed during ENTRY_TD — v5.9 preserves state=4!");
         renderAll();
       });
 
@@ -2850,6 +3486,7 @@
         SIM.hdg_bug = +$("slHdgBug").value;
         SIM.gs_kt = +$("slGs").value;
         SIM.alt_ft = +$("slAlt").value;
+        SIM.oat_c = Math.max(-56.5, 15.0 - (SIM.alt_ft * 0.3048 / 1000) * 6.5);
         SIM.wind_spd = +$("slWindSpd").value;
         SIM.wind_dir = +$("slWindDir").value;
         SIM.bus_v = +$("slBus").value;
@@ -2949,7 +3586,7 @@
         } catch (e) { showErr(e); }
       }, 100);
 
-      logLine("[FMS_PUI CDU1] Loaded v5.7 Zero-Canvas Android Edition | SVG Mini-ND + SAU-76");
+      logLine("[FMS_PUI CDU1] Loaded v5.9 Zero-Canvas Android Edition (Pinch-Zoom ON) | SVG Mini-ND + SAU-76");
       syncUI();
     } catch (err) {
       showErr(err);
